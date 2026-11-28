@@ -2684,10 +2684,12 @@ const eventHandler = (evt) => {
   // Release the key instantly if the action's required scope doesn't match the page
   if (actionScope === 'VIDEO' && !isVideoPage) return true;
 
-  // Show Chapters' key, opening or closing the list, held or pressed again
-  // within the debounce, reaches no other listener on window (YouTube's sits
-  // there too): every branch below only stops its propagation.
-  if (action === 'chapter_list') evt.stopImmediatePropagation();
+  // A bound key, from here on the mod's, reaches no other listener on window
+  // either: YouTube's sits there too, after this one, and stopPropagation()
+  // in the branches below does not keep it from a listener on the same
+  // target. Held, pressed again within the debounce or with the settings
+  // panel open, alike.
+  evt.stopImmediatePropagation();
 
   // --- Proceed to Debounce and Execution ---
 

@@ -177,6 +177,22 @@ run(async () => {
   const n = (s) => `${f}: ${s}`;
   const D = digit;
 
+  // ---- A bound key reaches no other listener on window ----
+  // YouTube's key handler sits on window in the capture phase, after the
+  // mod's: stopPropagation() alone does not keep a key from it.
+  {
+    const env = await boot({}, { gap: 20 });
+    const got = [];
+    env.win.addEventListener('keydown', (e) => got.push(e.keyCode), true);
+    await env.press(KEY.YELLOW);          // Play/Pause
+    await env.press(D(K.comments));       // a bound number key
+    await env.press(KEY.UP);              // not a bound key
+    const watched = [KEY.YELLOW, D(K.comments), KEY.UP];
+    const seen = got.filter((c) => watched.indexOf(c) !== -1);
+    t(n('a bound colour or number key reaches no later window listener; an unbound key still does'),
+      JSON.stringify(seen) === JSON.stringify([KEY.UP]), JSON.stringify(seen));
+  }
+
   // ---- Toggle Comments ----
   {
     const env = await boot();

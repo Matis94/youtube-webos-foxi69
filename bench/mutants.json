@@ -378,5 +378,5 @@
   {"id":"chapter-list-wheel","file":"src/ui.js","from":"window.addEventListener('wheel', handleChapterListWheel, { passive: false, capture: true });\n","to":"","why":"the Magic Remote's wheel does nothing in the chapter list"},
   {"id":"chapter-list-toggle-swallow","file":"src/ui.js","from":"  swallowHeldKey();\n  if (chapterList) { closeChapterList(); return; }","to":"  if (chapterList) { closeChapterList(); return; }","why":"the keyup and held repeats of Show Chapters' key reach YouTube"},
   {"id":"chapter-list-seek-step","file":"src/ui.js","from":"if (isSyntheticKey(evt) || chapterList) return;","to":"if (isSyntheticKey(evt)) return;","why":"with Left/Right Seek Step on, Left and Right seek the video behind the open chapter list"},
-  {"id":"chapter-list-key-immediate","file":"src/ui.js","from":"  if (action === 'chapter_list') evt.stopImmediatePropagation();\n","to":"","why":"the keydown of Show Chapters' key, or its held repeats, reach YouTube's listener on window"}
+  {"id":"shortcut-key-immediate","file":"src/ui.js","from":"  evt.stopImmediatePropagation();\n\n  // --- Proceed to Debounce and Execution ---","to":"\n  // --- Proceed to Debounce and Execution ---","why":"a bound key's keydown reaches YouTube's listener on window"}
 ]

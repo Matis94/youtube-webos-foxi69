@@ -6,6 +6,8 @@
     "lib": ["ESNext", "DOM"],
     "allowJs": true,
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noEmit": true
   },
   "include": ["./src"]
