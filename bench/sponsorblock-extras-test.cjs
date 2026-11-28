@@ -1288,13 +1288,16 @@ run(async () => {
     t(n('show chapters: OK jumps to the selected chapter and closes the list; its Enter does not reach the page'),
       env.state.time === 0 && !list() && passed.length === 0, `${env.state.time} ${!!list()} ${passed.join(' ')}`);
     passed.length = 0;
-    await press(env.win, KEY_4);
-    // Held: its repeats get no further than its first press.
+    // One held press: keydown, two repeats while held, then the release.
+    trustedKey(env.win, KEY_4, env.win.document.body, 'keydown');
+    await wait(50);
     trustedKey(env.win, KEY_4, env.win.document.body, 'keydown', { repeat: true });
     trustedKey(env.win, KEY_4, env.win.document.body, 'keydown', { repeat: true });
     await wait(50);
-    t(n('show chapters: opening it, neither the press nor its held repeats reach the page'),
-      passed.length === 0, passed.join(' '));
+    trustedKey(env.win, KEY_4, env.win.document.body, 'keyup');
+    await wait(200);
+    t(n('show chapters: opening it with a held press, neither the press, its repeats nor its release reach the page'),
+      !!list() && passed.length === 0, `${!!list()} ${passed.join(' ')}`);
     t(n('show chapters: the next press opens it at once, the chapter playing now marked'),
       !!list() && rows()[0].indexOf('[current]') !== -1, JSON.stringify(rows()));
     passed.length = 0;
