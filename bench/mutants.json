@@ -362,7 +362,7 @@
   {"id":"chapter-list-swallow-back","file":"src/ui.js","from":"{ closeChapterList(); swallowHeldKey(); }","to":"{ closeChapterList(); }","why":"the keyup of the Back that closed the list reaches YouTube"},
   {"id":"chapter-list-left","file":"src/ui.js","from":"code === k.LEFT.code || code === k.RIGHT.code ||\n","to":"","why":"Left and Right seek the video behind the open list"},
   {"id":"chapter-list-page","file":"src/ui.js","from":"  resetPendingSeek();\n  closeChapterList();","to":"  resetPendingSeek();","why":"the list stays open on another page"},
-  {"id":"chapter-list-toggle","file":"src/ui.js","from":"  if (chapterList) { closeChapterList(); swallowHeldKey(); return; }","to":"","why":"the bound key pressed again opens a second list instead of closing it"},
+  {"id":"chapter-list-toggle","file":"src/ui.js","from":"  if (chapterList) { closeChapterList(); return; }","to":"","why":"the bound key pressed again opens a second list instead of closing it"},
   {"id":"chapter-name-runs","file":"src/utils.js","from":"else if (title && Array.isArray(title.runs)) name = title.runs.map((run) => (run && run.text) || '').join('');","to":"","why":"a chapter named in runs is listed as Chapter N"},
   {"id":"needs-adblock-label","file":"src/ui.js","from":"text.textContent = enabled ? text.ytafBaseText : text.ytafBaseText + ' (needs Ad Blocking)';","to":"text.textContent = text.ytafBaseText;","why":"a greyed-out row ticked with Ad Blocking off does not say why it does nothing"},
   {"id":"needs-adblock-feed-title","file":"src/ui.js","from":"\n      markNeedsAdBlock(feedSection, enabled);","to":"","why":"the greyed-out Feed Filters section does not say it needs Ad Blocking"},
@@ -376,7 +376,7 @@
   {"id":"chapter-list-scroll-guard","file":"src/ui.js","from":"'.ytaf-ui-container, .ytaf-dialog-backdrop, .ytaf-chapter-list'","to":"'.ytaf-ui-container, .ytaf-dialog-backdrop'","why":"YouTube puts the chapter list back to its top, so a chapter selected below the fold is out of sight"},
   {"id":"chapter-list-panel-open","file":"src/ui.js","from":"  // The settings panel opened during the lookup: it keeps the keys.\n  if (optionsPanelVisible) return;\n","to":"","why":"the settings opened while the chapters load get the list over them, and lose their keys to it"},
   {"id":"chapter-list-wheel","file":"src/ui.js","from":"window.addEventListener('wheel', handleChapterListWheel, { passive: false, capture: true });\n","to":"","why":"the Magic Remote's wheel does nothing in the chapter list"},
-  {"id":"chapter-list-toggle-swallow","file":"src/ui.js","from":"{ closeChapterList(); swallowHeldKey(); return; }","to":"{ closeChapterList(); return; }","why":"the keyup of the bound key that closed the list reaches YouTube"},
+  {"id":"chapter-list-toggle-swallow","file":"src/ui.js","from":"  swallowHeldKey();\n  if (chapterList) { closeChapterList(); return; }","to":"  if (chapterList) { closeChapterList(); return; }","why":"the keyup and held repeats of Show Chapters' key reach YouTube"},
   {"id":"chapter-list-seek-step","file":"src/ui.js","from":"if (isSyntheticKey(evt) || chapterList) return;","to":"if (isSyntheticKey(evt)) return;","why":"with Left/Right Seek Step on, Left and Right seek the video behind the open chapter list"},
-  {"id":"chapter-list-key-immediate","file":"src/ui.js","from":"  if (action === 'chapter_list') evt.stopImmediatePropagation();\n","to":"","why":"the keydown of Show Chapters' key reaches YouTube's listener on window"}
+  {"id":"chapter-list-key-immediate","file":"src/ui.js","from":"  if (action === 'chapter_list') evt.stopImmediatePropagation();\n","to":"","why":"the keydown of Show Chapters' key, or its held repeats, reach YouTube's listener on window"}
 ]

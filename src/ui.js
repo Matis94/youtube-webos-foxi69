@@ -1811,8 +1811,10 @@ function openChapterList(video, items) {
 
 /** Show Chapters: opens the list, or closes it when open (the same key again). */
 async function showChapterList() {
-  // Its key is held back until released, as Back's is.
-  if (chapterList) { closeChapterList(); swallowHeldKey(); return; }
+  // Its key is held back until released, opening or closing (as Back's is):
+  // its repeats and its keyup never reach YouTube.
+  swallowHeldKey();
+  if (chapterList) { closeChapterList(); return; }
   const loaded = await loadChapters();
   if (!loaded) return;
   const { video, chapterEls, wasForcedNow, closeForcedControls } = loaded;
@@ -2682,6 +2684,11 @@ const eventHandler = (evt) => {
   // Release the key instantly if the action's required scope doesn't match the page
   if (actionScope === 'VIDEO' && !isVideoPage) return true;
 
+  // Show Chapters' key, opening or closing the list, held or pressed again
+  // within the debounce, reaches no other listener on window (YouTube's sits
+  // there too): every branch below only stops its propagation.
+  if (action === 'chapter_list') evt.stopImmediatePropagation();
+
   // --- Proceed to Debounce and Execution ---
 
   const isBurstAction = action === 'seek_15_fwd' || action === 'seek_15_back';
@@ -2713,9 +2720,6 @@ const eventHandler = (evt) => {
 
   evt.preventDefault();
   evt.stopPropagation();
-  // Show Chapters' key, opening or closing the list, reaches no other
-  // listener on window either (YouTube's sits there too).
-  if (action === 'chapter_list') evt.stopImmediatePropagation();
   handleShortcutAction(action);
 
   return false;
