@@ -1024,18 +1024,26 @@ run(async () => {
     t(n('SponsorBlock actions: no page errors'), env.errors.length === 0, env.errors.join(' | '));
   }
 
-  // ---- The OLED blackout, over SponsorBlock's layers, and switching it off ----
+  // ---- The OLED blackout: over SponsorBlock's layers, its keep-alive, switching it off ----
   {
     const env = await boot({}, { page: 'WEB_PAGE_TYPE_BROWSE' });
     await env.press(KEY.RED);
     const overlay = env.doc.getElementById('oled-black-overlay');
+    const keepAlive = env.long.filter((h) => h.kind === 'interval' && h.ms === 30 * 60000);
     t(n('red: the blackout covers the screen, with a toast'), !!overlay && overlay.style.zIndex === '10000' &&
       env.doc.documentElement.classList.contains('ytaf-oled-blackout') && /OLED Black Overlay On/.test(env.toasts()), env.toasts());
-    // A key the page sends is untrusted: it never kept the TV awake.
-    t(n('...with no keep-alive presses'), env.long.filter((h) => h.kind === 'interval').length === 0);
+    t(n('...and keeps YouTube\'s activity time fresh every 30 minutes'), keepAlive.length === 1);
+    env.sent.length = 0;
+    env.sentAt.length = 0;
+    keepAlive[0].fn();
+    await wait(300);
+    const gap = env.sentAt.length === 2 ? env.sentAt[1] - env.sentAt[0] : -1;
+    t(n('...with two presses of Up, a quarter second apart'), env.sent.join() === `${KEY.UP},${KEY.UP}` &&
+      gap >= 240, `${env.sent.join()} gap=${gap}`);
     await env.press(KEY.RED);
     t(n('red again: the blackout ends, with a toast'), !env.doc.getElementById('oled-black-overlay') &&
       !env.doc.documentElement.classList.contains('ytaf-oled-blackout') && /OLED Black Overlay Off/.test(env.toasts()), env.toasts());
+    t(n('...and the keep-alive stops'), env.long.filter((h) => h.kind === 'interval').length === 0);
   }
 
   // ---- Play / Pause: the controls YouTube shows on a pause ----

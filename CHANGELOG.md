@@ -24,7 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Fixed
 
-+ **OLED Black Overlay**: SponsorBlock's segment list (shown as a video with segments starts) was drawn over the black screen; the overlay is now above it and the Skip button, and only the notifications show over it. It no longer presses Up every 30 minutes: a key the app sends does not reset the TV's idle timer, so those presses never kept the TV awake. While a video plays the screensaver is held off as before. From garbsclassic's fork.
++ **OLED Black Overlay**: SponsorBlock's segment list (shown as a video with segments starts) was drawn over the black screen; the overlay is now above it and the Skip button, and only the notifications show over it. From garbsclassic's fork.
 + **Playback speed: words heard twice around a speed change.** A speed change waits 0.8 s for more presses, but the video went on from where it was at the key press, so the last 0.8 s (1.2 s at 1.5x) played again. It now goes on from where it is when it reloads. Also, after a reload above 1x a webOS 25 TV plays the picture slower than the speed for about 2 s; the sound got ahead of it and went back over what was heard (about 0.3 s, two or three times). It now waits for the picture (a short silence) instead.
 
 ## [0.11.0] - 2026/11/25

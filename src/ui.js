@@ -42,6 +42,7 @@ window.addEventListener('scroll', (evt) => {
 
 let lastSafeFocus = null;
 let panelReturnFocus = null;
+let oledKeepAliveTimer = null;
 
 let lastShortcutTime = 0;
 let lastShortcutKey = -1;
@@ -1367,6 +1368,7 @@ function endOledBlackout() {
   if (!overlay) return false;
   overlay.remove();
   document.documentElement.classList.remove('ytaf-oled-blackout');
+  if (oledKeepAliveTimer) { clearInterval(oledKeepAliveTimer); oledKeepAliveTimer = null; }
   return true;
 }
 
@@ -2465,12 +2467,21 @@ function handleShortcutAction(action) {
           // the watch page's own layer, z-index 2); below the notification
           // container (10001), so the toasts - this feature's own included -
           // are read. The clock (1199) is hidden by the class instead, so it
-          // does not burn in on a black screen. No keep-alive: a key this page
-          // sends is untrusted and does not reset the TV's idle timer; while a
-          // video plays the screensaver is held off by screensaver-fix.js.
+          // does not burn in on a black screen.
           const overlay = createElement('div', { id: 'oled-black-overlay', style: { position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: '#000', zIndex: 10000 }});
           document.body.appendChild(overlay);
           document.documentElement.classList.add('ytaf-oled-blackout');
+
+          // Two presses of Up every 30 minutes keep YouTube's own last-activity
+          // time (window._lact, from its key listeners) fresh, so "Are you
+          // still watching?" does not pause the video under the overlay with
+          // Bypass Nag Screens off (an untrusted key moves it: measured on
+          // webOS 25). They do not reset the TV's idle timer; while a video
+          // plays the screensaver is held off by screensaver-fix.js.
+          oledKeepAliveTimer = setInterval(() => {
+            sendKey(REMOTE_KEYS.UP);
+            setTimeout(() => sendKey(REMOTE_KEYS.UP), 250);
+          }, 30 * 60 * 1000);
           showNotification('OLED Black Overlay On');
       }
       return;
