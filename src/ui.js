@@ -6,7 +6,7 @@ import './return-dislike.js';
 import { initVideoQuality } from './video-quality.js';
 import { initLogoStyle } from './logo-style.js';
 import { initMathLetters } from './math-letters.js';
-import { initPlaybackSpeed, stepSpeed, resetSpeed, toggleSpeed } from './playback-speed.js';
+import { initPlaybackSpeed, stepSpeed, resetSpeed, toggleSpeed, toggleFixedSpeed } from './playback-speed.js';
 import { toggleChannelWhitelist, formatTimeSaved, titleTrayChannel } from './sponsorblock-extras.js';
 import { formatTime } from './sponsorblock-labels.js';
 import { toggleAudioOnly } from './audio-only.js';
@@ -190,6 +190,11 @@ const ACTION_SCOPES = {
     speed_down: 'VIDEO',
     speed_reset: 'VIDEO',
     speed_toggle: 'VIDEO',
+    speed_1_25: 'VIDEO',
+    speed_1_5: 'VIDEO',
+    speed_1_75: 'VIDEO',
+    speed_2: 'VIDEO',
+    like_video: 'VIDEO',
     sb_whitelist_channel: 'VIDEO',
     // From any page: the queue is filled on Home, and can be started there.
     queue_next: 'GLOBAL',
@@ -2282,6 +2287,20 @@ function saveToPlaylistLogic() {
         }
 }
 
+// The thumbs-up under the player: the first of the like/dislike pair, its
+// aria-pressed true while liked (webOS 25, 2026-11-29).
+const LIKE_BUTTON_SELECTOR = 'ytlr-like-button-renderer yt-icon-button:first-of-type yt-button-container';
+
+function likeVideoLogic() {
+    const button = document.querySelector(LIKE_BUTTON_SELECTOR);
+    const wasLiked = !!button && button.getAttribute('aria-pressed') === 'true';
+    if (!triggerInternal(button, 'Like')) {
+        showNotification('Like Unavailable');
+        return;
+    }
+    showNotification(wasLiked ? 'Like Removed' : 'Liked');
+}
+
 function refreshPageLogic() {
     const commandPayload = {
         clickTrackingParams: '',
@@ -2443,15 +2462,22 @@ function handleShortcutAction(action) {
       if (endOledBlackout()) {
           showNotification('OLED Black Overlay Off');
       } else {
-          // Below the notification container (1200) so the toasts - this
-          // feature's own included - are not painted behind the blackout, and
-          // above the settings panel (1000). The clock (1199) is hidden by the
-          // class instead, so it does not burn in on a black screen.
-          const overlay = createElement('div', { id: 'oled-black-overlay', style: { position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: '#000', zIndex: 1100 }});
+          // Above SponsorBlock's popup (9999) and Skip button (1200), both on
+          // the body, so the screen stays black (its seek-bar marks stay in
+          // the watch page's own layer, z-index 2); below the notification
+          // container (10001), so the toasts - this feature's own included -
+          // are read. The clock (1199) is hidden by the class instead, so it
+          // does not burn in on a black screen.
+          const overlay = createElement('div', { id: 'oled-black-overlay', style: { position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: '#000', zIndex: 10000 }});
           document.body.appendChild(overlay);
           document.documentElement.classList.add('ytaf-oled-blackout');
-          
-          // Keep TV awake by simulating input
+
+          // Two presses of Up every 30 minutes keep YouTube's own last-activity
+          // time (window._lact, from its key listeners) fresh, so "Are you
+          // still watching?" does not pause the video under the overlay with
+          // Bypass Nag Screens off (an untrusted key moves it: measured on
+          // webOS 25). They do not reset the TV's idle timer; while a video
+          // plays the screensaver is held off by screensaver-fix.js.
           oledKeepAliveTimer = setInterval(() => {
             sendKey(REMOTE_KEYS.UP);
             setTimeout(() => sendKey(REMOTE_KEYS.UP), 250);
@@ -2541,6 +2567,23 @@ function handleShortcutAction(action) {
 
     case 'speed_toggle':
         toggleSpeed();
+        break;
+
+    case 'speed_1_25':
+        toggleFixedSpeed(1.25);
+        break;
+    case 'speed_1_5':
+        toggleFixedSpeed(1.5);
+        break;
+    case 'speed_1_75':
+        toggleFixedSpeed(1.75);
+        break;
+    case 'speed_2':
+        toggleFixedSpeed(2);
+        break;
+
+    case 'like_video':
+        likeVideoLogic();
         break;
 
     case 'sb_whitelist_channel':

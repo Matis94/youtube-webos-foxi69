@@ -222,6 +222,26 @@ run(async () => {
     win.close();
   }
   {
+    // Fixed speed keys: to that speed, pressed again at it back to 1x.
+    const { win, speed } = boot({ shortcut_key_1: 'speed_1_5', shortcut_key_2: 'speed_2' });
+    await wait(600);
+    await press(win, 49);
+    t('Playback Speed 1.5x: 1.5x', speed.getSpeed() === 1.5, String(speed.getSpeed()));
+    await press(win, 50);
+    t('Playback Speed 2x at 1.5x: 2x', speed.getSpeed() === 2, String(speed.getSpeed()));
+    await press(win, 50);
+    t('Playback Speed 2x again: back to 1x', speed.getSpeed() === 1, String(speed.getSpeed()));
+    win.close();
+  }
+  {
+    const { win, speed, toasts } = boot({ shortcut_key_1: 'speed_1_5' }, { live: true });
+    await wait(600);
+    await press(win, 49);
+    t('Playback Speed 1.5x on a live stream: refused, 1x', speed.getSpeed() === 1 &&
+      toasts().includes('Playback speed is not available on a live stream'), `${speed.getSpeed()} ${toasts().join(' | ')}`);
+    win.close();
+  }
+  {
     // Red sends 403 and 166 for one press: one step, not two.
     const { win, speed } = boot({ shortcut_key_red: 'speed_up' });
     await wait(600);

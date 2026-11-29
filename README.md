@@ -170,11 +170,13 @@ Every coloured button and number key can be set to any of these actions on the *
   or the wheel to move, OK or a click to jump to one, Back to close; on a video with none, SponsorBlock's community chapters with
   *Use Community Chapters* on), **Jump to Live** (back to the live edge of a live stream), Playback Speed +, Playback Speed -, Playback Speed
   Reset (1x), **Toggle Speed (1x / Last)** (from 1× to the last other speed, 1.5× before any, and back),
+  **Playback Speed 1.25x / 1.5x / 1.75x / 2x** (straight to that speed; pressed again at it, back to 1×),
   **Repeat Video** (the video starts again at its end instead of going on to the next one; ends with
   that video; not on live streams or videos of 1.2 s or less)
 - **SponsorBlock:** Manual Skip / Jump to Highlight (just after an auto skip, it takes the skip back), Skip to Last
   SponsorBlock Segment, **Never Skip on This Channel** (the channel playing goes on the list, or off it)
-- **Panels:** Toggle Subtitles, Toggle Comments, Toggle Description, Save / Watch Later
+- **Panels:** Toggle Subtitles, Toggle Comments, Toggle Description, Save / Watch Later, **Like Video** (the
+  thumbs-up under the player; pressed again, the like is taken back)
 - **Screen:** Toggle OLED Black Overlay, **Toggle Audio-Only Mode** (hides the picture and keeps the sound; ends
   when you leave the video), **Sleep Timer** (each press steps 15/30/60/90/120 min, then off; pauses the video
   when it runs out)
@@ -530,7 +532,7 @@ a pinned codec no longer holding videos at 480p, and chapter skips landing on th
 - Start Page: open on Subscriptions, the Library or the History.
 - Hide Left Menu Entries: take Music, Gaming, News or any other fixed entry out of YouTube's left menu.
 - About tab: update check, What's New after an update and Reset All Settings.
-- OLED care: black overlay on Red with keep-alive, OLED-Care Mode (true-black UI), Audio-Only Mode, Sleep Timer.
+- OLED care: black overlay on Red, OLED-Care Mode (true-black UI), Audio-Only Mode, Sleep Timer.
 - Smart clock (time, or date and time) that hides in fullscreen and when the description panel is open, or
   stays on during playback.
 - Remaining time and end time beside the video's duration, and YouTube's "most replayed" graph above the seek bar.

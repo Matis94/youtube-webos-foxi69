@@ -780,14 +780,19 @@ function createSpeedController({
   }
 
   // Toggle Speed (1x / Last): from 1x to `other`, from any other speed to 1x.
-  // Not on a live stream, which plays at 1x whatever is set: the speed set
-  // stays for the next video that is not live.
   function toggle(other) {
+    toggleTo(currentSpeed === 1 ? other : currentSpeed);
+  }
+
+  // A fixed speed key (Playback Speed 1.5x, say): to that speed, or back to 1x
+  // when it already plays at it. Not on a live stream, which plays at 1x
+  // whatever is set: the speed set stays for the next video that is not live.
+  function toggleTo(speed) {
     if (isLive()) {
       refuseLive();
       return;
     }
-    setSpeed(currentSpeed === 1 ? other : 1);
+    setSpeed(currentSpeed === speed ? 1 : speed);
   }
 
   function cycle() {
@@ -890,6 +895,7 @@ function createSpeedController({
     restoreSpeed,
     rememberedSpeed,
     toggle,
+    toggleTo,
     stop,
     onRateRequest,
     onError,
@@ -1195,6 +1201,10 @@ const DEFAULT_TOGGLE_SPEED = 1.5;
 export function toggleSpeed() {
   const other = Number(configRead('toggleSpeed'));
   initPlaybackSpeed()?.controller?.toggle(isSupportedSpeed(other) && other !== 1 ? other : DEFAULT_TOGGLE_SPEED);
+}
+
+export function toggleFixedSpeed(speed) {
+  initPlaybackSpeed()?.controller?.toggleTo(speed);
 }
 
 export function stepSpeed(direction) {

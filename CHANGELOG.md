@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## Added
 
 + **Show Chapters**, a new action for a coloured button or a number key (Shortcuts tab): a list of the video's chapters over the player, with their start times and the one playing marked. Up and Down (or the Magic Remote's wheel) move, OK (or a click) jumps to the start of a chapter and closes the list, and Back (or the same key again) closes it. On a video with no chapters of its own, the community's chapters from SponsorBlock are listed, with Use Community Chapters on. YouTube's TV app has no chapter list of its own.
++ **Playback Speed 1.25x / 1.5x / 1.75x / 2x**, four new actions for a coloured button or a number key (Shortcuts tab): straight to that speed, and back to 1x when pressed again at it. Not on a live stream, as Toggle Speed. From DieegoAlves's fork.
++ **Like Video (on/off)**, a new action for a coloured button or a number key: presses the thumbs-up under the player, as OK on it would, and says "Liked" or "Like Removed". From DieegoAlves's fork.
 
 ## Changed
 
@@ -22,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Fixed
 
++ **OLED Black Overlay**: SponsorBlock's segment list (shown as a video with segments starts) was drawn over the black screen; the overlay is now above it and the Skip button, and only the notifications show over it. From garbsclassic's fork.
 + **Playback speed: words heard twice around a speed change.** A speed change waits 0.8 s for more presses, but the video went on from where it was at the key press, so the last 0.8 s (1.2 s at 1.5x) played again. It now goes on from where it is when it reloads. Also, after a reload above 1x a webOS 25 TV plays the picture slower than the speed for about 2 s; the sound got ahead of it and went back over what was heard (about 0.3 s, two or three times). It now waits for the picture (a short silence) instead.
 
 ## [0.11.0] - 2026/11/25

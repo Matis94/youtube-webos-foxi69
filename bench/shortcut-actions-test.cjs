@@ -319,6 +319,30 @@ run(async () => {
     t(n('no Save button: "Save Button Unavailable"'), /Save Button Unavailable/.test(env.toasts()), env.toasts());
   }
 
+  // ---- Like Video: the thumbs-up of the like/dislike pair (webOS 25) ----
+  {
+    const pair = (pressed) => '<ytlr-like-button-renderer><yt-focus-container>' +
+      `<yt-icon-button><yt-button-container class="like" aria-pressed="${pressed}"></yt-button-container></yt-icon-button>` +
+      '<yt-icon-button><yt-button-container class="dislike" aria-pressed="false"></yt-button-container></yt-icon-button>' +
+      '</yt-focus-container></ytlr-like-button-renderer>';
+    const env = await boot({ shortcut_key_5: 'like_video' }, { html: pair(false) });
+    env.byHtml('yt-button-container.like', 'like');
+    env.byHtml('yt-button-container.dislike', 'dislike');
+    await env.press(D(5));
+    t(n('like: the thumbs-up is pressed, not the dislike'), env.clicks.join() === 'like', env.clicks.join());
+    t(n('...and says "Liked"'), /Liked/.test(env.toasts()), env.toasts());
+    env.doc.querySelector('yt-button-container.like').setAttribute('aria-pressed', 'true');
+    env.clearToasts();
+    await env.press(D(5));
+    t(n('liked already: pressed again, "Like Removed"'), env.clicks.join() === 'like,like' && /Like Removed/.test(env.toasts()),
+      `${env.clicks.join()} ${env.toasts()}`);
+  }
+  {
+    const env = await boot({ shortcut_key_5: 'like_video' });
+    await env.press(D(5));
+    t(n('no like button: "Like Unavailable"'), /Like Unavailable/.test(env.toasts()), env.toasts());
+  }
+
   // ---- Toggle Subtitles ----
   {
     // The cases below take the page's language (the TV's) to be English.
@@ -1000,15 +1024,15 @@ run(async () => {
     t(n('SponsorBlock actions: no page errors'), env.errors.length === 0, env.errors.join(' | '));
   }
 
-  // ---- The OLED blackout's keep-alive and switching it off ----
+  // ---- The OLED blackout: over SponsorBlock's layers, its keep-alive, switching it off ----
   {
     const env = await boot({}, { page: 'WEB_PAGE_TYPE_BROWSE' });
     await env.press(KEY.RED);
     const overlay = env.doc.getElementById('oled-black-overlay');
     const keepAlive = env.long.filter((h) => h.kind === 'interval' && h.ms === 30 * 60000);
-    t(n('red: the blackout covers the screen, with a toast'), !!overlay && overlay.style.zIndex === '1100' &&
+    t(n('red: the blackout covers the screen, with a toast'), !!overlay && overlay.style.zIndex === '10000' &&
       env.doc.documentElement.classList.contains('ytaf-oled-blackout') && /OLED Black Overlay On/.test(env.toasts()), env.toasts());
-    t(n('...and keeps the TV awake every 30 minutes'), keepAlive.length === 1);
+    t(n('...and keeps YouTube\'s activity time fresh every 30 minutes'), keepAlive.length === 1);
     env.sent.length = 0;
     env.sentAt.length = 0;
     keepAlive[0].fn();
