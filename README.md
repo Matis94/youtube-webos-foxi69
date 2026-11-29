@@ -437,6 +437,8 @@ a pinned codec no longer holding videos at 480p, and chapter skips landing on th
   Ignore Segments Shorter Than, Never Skip on These Channels and the time saved; a Queue row under the player; Force
   Max Quality with an upper limit; Skip AI-Upscaled Qualities; Subtitle Delay and Subtitle Position; Remember Playback
   Speed and Toggle Speed; DeArrow's Untranslated Titles; search filters for duration, type and features.
+- *0.11.1:* Show Chapters, a chapter list for a remote key; Playback Speed 1.25x / 1.5x / 1.75x / 2x and Like Video
+  actions; Show Original Titles without DeArrow too.
 - *0.10.0:* tile previews again on most newer TVs (webOS 22 to 25), with a countdown on the tile; Repeat Video and
   Open Long-Press Menu as shortcut actions; Open Playing Previews Without Reloading; Open Comments at the End of a
   Video; DeArrow's Title Formatting on webOS 3-6.
@@ -504,6 +506,9 @@ a pinned codec no longer holding videos at 480p, and chapter skips landing on th
 - *0.11.0:* the settings and the subtitle style survive YouTube TV emptying its storage; Toggle Subtitles picks the
   right track; the Queue row shows on webOS 25; no preview plays unseen on playlist pages; VP9 or H.264 instead of AV1
   above 1× on webOS 6 and older; SponsorBlock's marks follow the chapters on the progress bar.
+- *0.11.1:* no words heard twice around a speed change; a higher Force Max Quality limit applies to the video playing;
+  the OLED Black Overlay stays black over SponsorBlock's segment list; What's New is no longer see-through over a
+  playing preview; a bound key no longer also reaches YouTube.
 </details>
 
 <details>

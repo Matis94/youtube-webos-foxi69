@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.11.1] - 2026/11/29
+
+Show Chapters, a chapter list for a remote key; Playback Speed 1.25x / 1.5x / 1.75x / 2x and Like Video actions; Show Original Titles on the Interface page, also without DeArrow; Force Max Quality's higher limit applies to the video playing. With Separate Settings for Each Account, guests start from the defaults and the panel waits for an account to be chosen. Fixes: words heard twice around a speed change, the OLED Black Overlay under SponsorBlock's segment list, What's New see-through over a playing preview, a bound key also reaching YouTube. Ships both packages: `_webOS22+.ipk` for webOS 22 and newer, and the legacy `.ipk` for webOS 3-6.
+
 ## Added
 
 + **Show Chapters**, a new action for a coloured button or a number key (Shortcuts tab): a list of the video's chapters over the player, with their start times and the one playing marked. Up and Down (or the Magic Remote's wheel) move, OK (or a click) jumps to the start of a chapter and closes the list, and Back (or the same key again) closes it. On a video with no chapters of its own, the community's chapters from SponsorBlock are listed, with Use Community Chapters on. YouTube's TV app has no chapter list of its own.
@@ -25,6 +29,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## Fixed
 
 + **OLED Black Overlay**: SponsorBlock's segment list (shown as a video with segments starts) was drawn over the black screen; the overlay is now above it and the Skip button, and only the notifications show over it. From garbsclassic's fork.
++ **Force Max Quality**: a higher limit set in the panel during a video applies to that video too: one higher than the limit the video was loaded with (its bigger formats were left out then) loads it again where it is, about 1.5 s, with its subtitles and speed. Above 1x, where the playback speed holds a video at 1080p, a lower limit (Up to 720p or 480p) holds instead.
++ **Fix Black Tile Previews**: What's New and the app's other windows opened over a tile whose preview was playing were see-through (the tiles showed through them). Only YouTube's own layers are cleared now.
++ **Shortcuts**: a key bound to an action is no longer also passed to YouTube's own key handler; keys with no binding, and a player action pressed on Home, still reach YouTube as before.
 + **Playback speed: words heard twice around a speed change.** A speed change waits 0.8 s for more presses, but the video went on from where it was at the key press, so the last 0.8 s (1.2 s at 1.5x) played again. It now goes on from where it is when it reloads. Also, after a reload above 1x a webOS 25 TV plays the picture slower than the speed for about 2 s; the sound got ahead of it and went back over what was heard (about 0.3 s, two or three times). It now waits for the picture (a short silence) instead.
 
 ## [0.11.0] - 2026/11/25
@@ -2286,7 +2293,8 @@ SponsorBlock Optimizations:
 
 - Created basic web app which launches YouTube TV.
 
-[Unreleased]: https://github.com/foxi69/youtube-webos/compare/v0.11.0...main
+[Unreleased]: https://github.com/foxi69/youtube-webos/compare/v0.11.1...main
+[0.11.1]: https://github.com/foxi69/youtube-webos/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/foxi69/youtube-webos/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/foxi69/youtube-webos/compare/v0.9.2...v0.10.0
 [0.9.2]: https://github.com/foxi69/youtube-webos/compare/v0.9.1...v0.9.2
