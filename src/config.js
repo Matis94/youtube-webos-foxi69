@@ -141,6 +141,11 @@ export const shortcutActions = {
   speed_down: 'Playback Speed -',
   speed_reset: 'Playback Speed Reset (1x)',
   speed_toggle: 'Toggle Speed (1x / Last)',
+  speed_1_25: 'Playback Speed 1.25x (again: 1x)',
+  speed_1_5: 'Playback Speed 1.5x (again: 1x)',
+  speed_1_75: 'Playback Speed 1.75x (again: 1x)',
+  speed_2: 'Playback Speed 2x (again: 1x)',
+  like_video: 'Like Video (on/off)',
   queue_next: 'Play Next in Queue',
   queue_clear: 'Clear Queue',
   long_press_menu: 'Open Long-Press Menu'

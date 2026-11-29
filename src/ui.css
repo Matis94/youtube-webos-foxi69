@@ -262,7 +262,8 @@
   top: 1.85vh;
   right: 1.85vh;
   font-size: 1.48vh;
-  z-index: 1200;
+  /* Above the OLED black overlay (10000), so its toasts are read. */
+  z-index: 10001;
   max-width: 37vh;
 }
 
@@ -781,7 +782,7 @@
 /* ---------------------------------------------------------------------------
    UI Brightness: a dark layer over YouTube's browse UI (ui.js
    syncUiBrightness). Under the panel (1000), the clock (1199) and the
-   notifications (1200); every pointer event goes through it. */
+   notifications (10001); every pointer event goes through it. */
 #ytaf-dim-overlay {
   position: fixed;
   top: 0;
@@ -1215,7 +1216,7 @@
   top: 12vh;
   right: 3.7vh;
   width: 55vh;
-  /* Above the player, below the OLED black overlay (1100) and the notices (1200). */
+  /* Above the player, below the OLED black overlay (10000) and the notices (10001). */
   z-index: 1050;
   background: #002840;
   border: 0.09vh solid rgba(0, 212, 255, 0.4);
