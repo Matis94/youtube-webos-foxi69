@@ -6,7 +6,7 @@
   <a href="https://github.com/foxi69/youtube-webos/releases/latest"><img src="https://img.shields.io/github/v/release/foxi69/youtube-webos?style=for-the-badge&color=ff7a1a&label=release" alt="Latest release"></a>
   <a href="https://github.com/foxi69/youtube-webos/releases"><img src="https://img.shields.io/github/downloads/foxi69/youtube-webos/total?style=for-the-badge&color=2ea44f&label=downloads" alt="Downloads"></a>
   <a href="https://github.com/foxi69/youtube-webos/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/foxi69/youtube-webos/main.yml?branch=main&style=for-the-badge&label=build" alt="Build and test status"></a>
-  <img src="https://img.shields.io/badge/webOS-3%20%E2%86%92%2025%2B-a50034?style=for-the-badge" alt="webOS 3 to 25+">
+  <img src="https://img.shields.io/badge/webOS-3%20%E2%86%92%2026-a50034?style=for-the-badge" alt="webOS 3 to 26">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-444?style=for-the-badge" alt="License: GPL-3.0"></a>
   <a href="https://github.com/foxi69/youtube-webos"><img src="https://img.shields.io/github/stars/foxi69/youtube-webos?style=for-the-badge&color=f5c518" alt="Stars"></a>
   <a href="https://ko-fi.com/foxi69"><img src="https://img.shields.io/badge/Ko--fi-support-ff5e5b?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
@@ -96,7 +96,7 @@
 
 | File | TVs |
 |---|---|
-| `youtube.leanback.v4_<version>_all_webOS22+.ipk` | **webOS 22 and newer** (2022+ TVs). Lighter and faster; use this when your TV supports it. |
+| `youtube.leanback.v4_<version>_all_webOS22+.ipk` | **webOS 22 and newer** (2022+ TVs, webOS 26 included). Lighter and faster; use this when your TV supports it. |
 | `youtube.leanback.v4_<version>_all.ipk` | **webOS 3-6** (2016-2021 TVs). Also runs on newer TVs. |
 
 webOS 1 and 2 (2014-2015 TVs) are not supported by this build.
@@ -122,7 +122,7 @@ webOS 1 and 2 (2014-2015 TVs) are not supported by this build.
 - ⌨️ **[webOS TV CLI tools](https://webostv.developer.lge.com/develop/tools/cli-installation)**:
   `ares-install youtube...ipk` (see [Development TV setup](#development-tv-setup)).
 
-**Updating:** with the repo link added, press **Update** on this app's entry in the Homebrew Channel. The app's own **Update** button needs a TV that lets the app reach the Homebrew Channel, which webOS 25 does not. On a pre-release, the Homebrew Channel's **Update** would take you back to the older full release. Without the Homebrew Channel, install the new `.ipk` the same way as the first one.
+**Updating:** with the repo link added, press **Update** on this app's entry in the Homebrew Channel. The app's own **Update** button needs a TV that lets the app reach the Homebrew Channel, which webOS 25 and newer do not. On a pre-release, the Homebrew Channel's **Update** would take you back to the older full release. Without the Homebrew Channel, install the new `.ipk` the same way as the first one.
 
 ## 🩺 Troubleshooting
 
@@ -130,7 +130,8 @@ webOS 1 and 2 (2014-2015 TVs) are not supported by this build.
 |---|---|
 | It asks who is watching at every start | Turn on **Bypass Nag Screens** and **Auto Login** on the Interface tab. |
 | An update took you back to an older version | Another Homebrew Channel entry with the same app id was updated (see the note under [Installation](#-installation)). Keep only this repo's link and install the latest release again. |
-| The app's own **Update** button does nothing | webOS 25 does not let the app reach the Homebrew Channel. Update from the Homebrew Channel instead. |
+| The app's own **Update** button does nothing | webOS 25 and newer do not let the app reach the Homebrew Channel. Update from the Homebrew Channel instead. |
+| Installing fails on webOS 26 with "permission denied" | Update the [Device Manager app](https://github.com/webosbrew/dev-manager-desktop) to 1.99.20 or newer, or install with the [webOS TV CLI tools](https://webostv.developer.lge.com/develop/tools/cli-installation). |
 | The app is gone, or will not start (TV in Developer Mode) | LG's developer session ran out. Extend it in the Developer Mode app, see [webosbrew's guide](https://www.webosbrew.org/devmode/), then install the app again if it is gone. |
 | A filter has no effect, or is greyed out | All filters except AI Videos' *Mark* need **Ad Blocking** on. |
 | A video stays at 1× | On webOS 4-6 and 22 only videos with AAC audio change speed. webOS 3 has no speed control. |
@@ -514,7 +515,7 @@ a pinned codec no longer holding videos at 480p, and chapter skips landing on th
 <details>
 <summary><b>All features</b></summary>
 
-- Support for webOS 3, 4, 5, 6, 22, 23, 24, 25 and newer (2016 and newer LG TVs). webOS 1 and 2 are not supported.
+- Support for webOS 3, 4, 5, 6, 22, 23, 24, 25, 26 and newer (2016 and newer LG TVs). webOS 1 and 2 are not supported.
 - Ad blocking with a schema-based filter engine: cleaner Home, Search and Shorts. It also hides QR-code and
   shop overlays and the "Includes paid promotion" banner during playback.
 - Optional filters: Shorts, live, upcoming, members-only and AI videos, Mixes, "Most Relevant" shelf, Top Live Games,

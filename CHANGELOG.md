@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## Fixed
+
++ **webOS 26**: a TV upgraded to a newer webOS through LG's webOS Re:New (a 2023 or 2025 TV on webOS 26) is now taken as the webOS it runs, read from its firmware version (33.x webOS 25, 43.x webOS 26), not by the year it was made. An older TV upgraded to webOS 25 or 26 now gets the webOS 25+ fixes, such as Block webOS Cast Service. The README lists webOS 26, and the "permission denied" install error on webOS 26 (Device Manager 1.99.20 or newer fixes it).
+
 ## [0.11.1] - 2026/11/29
 
 Show Chapters, a chapter list for a remote key; Playback Speed 1.25x / 1.5x / 1.75x / 2x and Like Video actions; Show Original Titles on the Interface page, also without DeArrow; Force Max Quality's higher limit applies to the video playing. With Separate Settings for Each Account, guests start from the defaults and the panel waits for an account to be chosen. Fixes: words heard twice around a speed change, the OLED Black Overlay under SponsorBlock's segment list, What's New see-through over a playing preview, a bound key also reaching YouTube. Ships both packages: `_webOS22+.ipk` for webOS 22 and newer, and the legacy `.ipk` for webOS 3-6.

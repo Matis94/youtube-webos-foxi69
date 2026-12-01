@@ -4,7 +4,7 @@
  * version (src/webos-utils.js and its callers).
  *
  *   node bench/webos-version-test.cjs <bundle> legacy   webOS 3, 4, 5, 6 and the simulator
- *   node bench/webos-version-test.cjs <bundle> modern   webOS 22-26, webOS 25 by its
+ *   node bench/webos-version-test.cjs <bundle> modern   webOS 22-26, webOS 25 and 26 by
  *                                                        firmware version, the simulator
  *
  * Almost every other test runs as webOS 3 or webOS 23, so these were not
@@ -27,9 +27,10 @@ const ua = (chrome, year) => 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537
 
 // The Chrome version each generation ships, and the version the platform year
 // maps to (WEBOS_YEAR_MAP in src/webos-utils.js; past 2025, year - 2000).
-// Without a year, webos-utils.js falls back to the firmware version
-// (_TV_O18/33 and up: webOS 25), then to the Chrome version (simulator mode:
-// 120 and up 25, 53 and below 4, else 6). In simulator mode the cast block
+// The firmware version (_TV_O18/33.x webOS 25, 43.x webOS 26) wins when it
+// names a newer webOS than the year (a TV upgraded through webOS Re:New).
+// With neither, webos-utils.js falls back to the Chrome version (simulator
+// mode: 132 and up 26, 120 and up 25, 53 and below 4, else 6). In simulator mode the cast block
 // stays off even as webOS 25 (userScript.js), and the panel does not offer it.
 const MATRIX = {
   legacy: [
@@ -45,9 +46,16 @@ const MATRIX = {
     { name: 'webOS 23', ua: ua('94.0.4606.31', 2023), version: 23 },
     { name: 'webOS 24', ua: ua('108.0.5359.211', 2024), version: 24 },
     { name: 'webOS 25', ua: ua('120.0.6099.270', 2025), version: 25 },
-    { name: 'webOS 26', ua: ua('120.0.6099.270', 2026), version: 26 },
+    { name: 'webOS 26', ua: ua('132.0.6834.207', 2026), version: 26 },
     { name: 'webOS 25 by firmware', ua: ua('120.0.6099.270') + ' _TV_O18/33.10.20', version: 25, via: 'firmware' },
+    { name: 'webOS 26 by firmware', ua: ua('132.0.6834.207') + ' _TV_O18/43.21.71', version: 26, via: 'firmware' },
+    // webOS Re:New: a 2023 TV upgraded to webOS 26 (firmware 43.x).
+    { name: '2023 TV on webOS 26', ua: ua('132.0.6834.207', 2023) + ' _TV_O18/43.21.71', version: 26, via: 'firmware' },
+    { name: '2025 TV on webOS 26', ua: ua('132.0.6834.207', 2025) + ' _TV_O18/43.21.71', version: 26, via: 'firmware' },
+    // Firmware below 33 says nothing: the year decides.
+    { name: 'webOS 23, firmware 13.x', ua: ua('94.0.4606.31', 2023) + ' _TV_O18/13.30.10', version: 23 },
     { name: 'simulator, Chrome 120', ua: ua('120.0.6099.270'), version: 25, via: 'simulator' },
+    { name: 'simulator, Chrome 132', ua: ua('132.0.6834.207'), version: 26, via: 'simulator' },
   ],
 }[flavor];
 
