@@ -21,30 +21,29 @@ export function getWebOSVersion() {
 
   const ua = window.navigator.userAgent;
 
-  // 1. Check Platform Year
+  // 1. Platform year. Since 2022 the webOS version is the platform year
+  // (webOS 22, 23, ...), so 2026 and later TVs need no table entry.
   const platformMatch = ua.match(/webOS\.TV-(\d{4})/);
-  if (platformMatch) {
-    const year = parseInt(platformMatch[1], 10);
-    // Since 2022 the webOS version is the platform year (webOS 22, 23, ...),
-    // so 2026 and later TVs need no table entry - without this they fell
-    // through to the Chrome check and were treated as a simulator.
-    const version = WEBOS_YEAR_MAP[year] || (year > 2025 ? year - 2000 : undefined);
-    if (version) {
-      cachedWebOSVersion = version;
-      console.info(`[WebOSUtils] Detected webOS ${cachedWebOSVersion} via platform year: ${year}`);
-      return cachedWebOSVersion;
-    }
-  }
+  const year = platformMatch ? parseInt(platformMatch[1], 10) : 0;
+  const byYear = WEBOS_YEAR_MAP[year] || (year > 2025 ? year - 2000 : undefined);
 
-  // 2. Check Firmware Version (Fallback for webOS 25+)
-  const firmwareMatch = ua.match(/_TV_O18\/(\d+\.\d+\.\d+)/);
-  if (firmwareMatch) {
-    const majorVersion = parseInt(firmwareMatch[1].split('.')[0], 10);
-    if (majorVersion >= 33) {
-      cachedWebOSVersion = 25;
-      console.info(`[WebOSUtils] Detected webOS 25 via firmware version: ${firmwareMatch[1]}`);
-      return cachedWebOSVersion;
+  // 2. Firmware version: 33.x is webOS 25, 43.x webOS 26, and so on. It
+  // follows the installed webOS, while a TV upgraded through webOS Re:New
+  // (a 2023 C3 on webOS 26) may keep its own year in the platform version.
+  // Below 33 the major number does not tell the version (webOS 6 is 03.x).
+  const firmwareMatch = ua.match(/_TV_O18\/((\d+)\.\d+\.\d+)/);
+  const major = firmwareMatch ? parseInt(firmwareMatch[2], 10) : 0;
+  const byFirmware = major >= 33 ? 22 + Math.floor(major / 10) : undefined;
+
+  if (byYear || byFirmware) {
+    if (byFirmware > (byYear || 0)) {
+      cachedWebOSVersion = byFirmware;
+      console.info(`[WebOSUtils] Detected webOS ${cachedWebOSVersion} via firmware version: ${firmwareMatch[1]}`);
+    } else {
+      cachedWebOSVersion = byYear;
+      console.info(`[WebOSUtils] Detected webOS ${cachedWebOSVersion} via platform year: ${year}`);
     }
+    return cachedWebOSVersion;
   }
 
   // 3. Fallback: Chrome version detection (for simulator environments)
@@ -53,7 +52,9 @@ export function getWebOSVersion() {
     const chromeVersion = parseInt(chromeMatch[1], 10);
     simulatorMode = true;
 
-    if (chromeVersion >= 120) {
+    if (chromeVersion >= 132) {
+      cachedWebOSVersion = 26;
+    } else if (chromeVersion >= 120) {
       cachedWebOSVersion = 25;
     } else if (chromeVersion <= 53) { // webOS 4
       cachedWebOSVersion = 4;
