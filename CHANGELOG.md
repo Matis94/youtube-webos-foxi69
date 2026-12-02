@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Fixed
 
++ **Playback Speed Control on webOS 4-6** (#97): a soft hiss with a light crackle under it, like an old vinyl record, was heard for the whole video at every speed but 1×. These TVs decode YouTube's AAC at 44.1 kHz, while the TV's sound runs at another rate (most likely 48 kHz). The speed's audio is played as pieces of about 0.1 s, and the browser converted each piece to that rate on its own, so every join between two pieces, ten a second, got a small step. The audio is now converted to the TV's rate in one stream before it is cut into pieces, and the pieces join sample for sample. Any TV whose sound runs at another rate than the video's audio gets the same fix. Reported by DreamcastGZ.
 + **webOS 26**: a TV upgraded to a newer webOS through LG's webOS Re:New (a 2023 or 2025 TV on webOS 26) is now taken as the webOS it runs, read from its firmware version (33.x webOS 25, 43.x webOS 26), not by the year it was made. An older TV upgraded to webOS 25 or 26 now gets the webOS 25+ fixes, such as Block webOS Cast Service. The README lists webOS 26, and the "permission denied" install error on webOS 26 (Device Manager 1.99.20 or newer fixes it).
 
 ## [0.11.1] - 2026/11/29
