@@ -410,14 +410,17 @@ run(async () => {
     let emptied = false;
     const { log, s, emit } = boot({ forceQuality: 'up1080' }, { quality: 'hd720', state: 1, levels: ['hd2160', 'hd1080', 'hd720', 'auto'],
       rafHook: (st) => { if (!emptied && log.calls.includes('pause')) { emptied = true; st.levels = ['auto']; } } });
-    await wait(100);
+    // Until playback goes on, not a fixed 100 ms: the frames run on timers,
+    // and under coverage on a busy CI machine they had not run by then. A
+    // range would come before the play, so the check below still sees it.
+    await until(() => log.calls.includes('play'));
     t('levels gone in the frame: precondition: paused to raise it, then the list emptied', emptied && log.calls.includes('pause'), log.calls.join());
     t('levels gone in the frame: no range then, and playback goes on', !log.calls.some((c) => c.startsWith('range')) && log.calls.includes('play'),
       log.calls.join());
     s.levels = ['hd2160', 'hd1080', 'hd720', 'auto'];
     log.calls.length = 0;
     emit(1);
-    await wait(100);
+    await until(() => log.calls.includes('range:hd1080'));
     t('levels gone in the frame: listed again, the next play sets the limit’s level', log.calls.includes('range:hd1080'), log.calls.join());
   }
   // A mode this build does not know (stored by a later one, say) is Off: no
