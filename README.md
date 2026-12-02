@@ -136,6 +136,7 @@ webOS 1 and 2 (2014-2015 TVs) are not supported by this build.
 | A filter has no effect, or is greyed out | All filters except AI Videos' *Mark* need **Ad Blocking** on. |
 | A video stays at 1× | On webOS 4-6 and 22 only videos with AAC audio change speed. webOS 3 has no speed control. |
 | Casting from a phone does not work | Turn off **Block webOS Cast Service** on the Interface tab and try again. If the app starts freezing after that, turn it back on. |
+| A cast plays without this app's features (webOS 26) | On webOS 26 the TV's built-in Chromecast plays the cast itself and closes this app. To cast into this app, link the phone with a TV code: in the app open YouTube's settings → **Link with TV code**, then on the phone YouTube → Settings → **Watch on TV** → **Enter TV code**, and cast to that TV. |
 | Playback stops at 1:00 with a QR code (mostly webOS 6, LG C1) | A change on YouTube's servers; no fix is known yet. Follow [#104](https://github.com/foxi69/youtube-webos/issues/104). |
 
 **Reporting a bug:** open a [bug report](https://github.com/foxi69/youtube-webos/issues/new?template=bug_report.yml).
