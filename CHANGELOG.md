@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## Fixed
 
 + **webOS 26**: a TV upgraded to a newer webOS through LG's webOS Re:New (a 2023 or 2025 TV on webOS 26) is now taken as the webOS it runs, read from its firmware version (33.x webOS 25, 43.x webOS 26), not by the year it was made. An older TV upgraded to webOS 25 or 26 now gets the webOS 25+ fixes, such as Block webOS Cast Service. The README lists webOS 26, and the "permission denied" install error on webOS 26 (Device Manager 1.99.20 or newer fixes it).
++ **Playback speed: the Speed button opens the speed menu.** The app switches on the Speed button YouTube sends greyed out. When YouTube sent that button with a command of its own (one that only says the speed is not available), the button looked switched on, but pressing it showed that message instead of the speed menu. The button now always opens the speed menu; one that already opens it is left as it is. No one has reported it yet. Idea from vTodorov's fork (vTodorov/youtube-webos@50707a0).
 
 ## [0.11.1] - 2026/11/29
 

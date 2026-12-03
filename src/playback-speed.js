@@ -12,7 +12,7 @@ import { SELECTORS, SYNTHETIC_KEY_FLAG } from './utils.js';
 const SPEED_BUTTON_TYPE = 'TRANSPORT_CONTROLS_BUTTON_TYPE_SPEED_BUTTON';
 const SPEED_OVERLAY_TYPE = 'CLIENT_OVERLAY_TYPE_VIDEO_PLAYBACK_SPEED';
 
-function enableSpeedButton(response) {
+export function enableSpeedButton(response) {
   const holder =
     response && response.transportControls
       ? response
@@ -33,7 +33,13 @@ function enableSpeedButton(response) {
       const button = action.button && action.button.buttonRenderer;
       if (!button || !button.isDisabled) continue;
       button.isDisabled = false;
-      if (!button.command) {
+      // A disabled button can carry a command of its own, one that only says
+      // the speed is not available: it gets the one that opens the speed menu.
+      if (
+        !button.command ||
+        !button.command.openClientOverlayAction ||
+        button.command.openClientOverlayAction.type !== SPEED_OVERLAY_TYPE
+      ) {
         button.command = {
           openClientOverlayAction: { type: SPEED_OVERLAY_TYPE }
         };

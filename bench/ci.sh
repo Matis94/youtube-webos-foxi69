@@ -144,6 +144,7 @@ run speed-keep-state-test
 run speed-reload-state-test "$B" legacy
 run speed-legacy-decoder-test
 run speed-core-test
+run speed-button-test
 run speed-engine-test
 run speed-mse-test
 run buffer-limit-test
