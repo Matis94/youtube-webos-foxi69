@@ -296,6 +296,13 @@ run(async () => {
     const bare = parse({ transportControls: { transportControlsRenderer: { actions: [button()] } } });
     t('also where the controls come on their own',
       bare.transportControls.transportControlsRenderer.actions[0].button.buttonRenderer.isDisabled === false);
+    const theirs = parse({ transportControls: { transportControlsRenderer: { actions: [{ type: 'TRANSPORT_CONTROLS_BUTTON_TYPE_SPEED_BUTTON',
+      button: { buttonRenderer: { isDisabled: true, command: { showUnavailableMessageCommand: { text: 'Not available' } } } } }] } } });
+    const theirsButton = theirs.transportControls.transportControlsRenderer.actions[0].button.buttonRenderer;
+    t('a button sent with a "not available" command opens the speed menu instead',
+      theirsButton.isDisabled === false &&
+      JSON.stringify(theirsButton.command) === '{"openClientOverlayAction":{"type":"CLIENT_OVERLAY_TYPE_VIDEO_PLAYBACK_SPEED"}}',
+      JSON.stringify(theirsButton));
     t('YouTube\'s speed menu is offered', win.eval('({}).enableSpeedOptions') === true);
     const own = win.eval('(function () { const o = {}; o.enableSpeedOptions = false; return o.enableSpeedOptions; })()');
     t('an object that sets its own value keeps it', own === false);
