@@ -101,6 +101,17 @@ run(async () => {
     color.click();
     t('Outline Colour has Black only', color.querySelector('.current-value').textContent === 'Black' &&
       subsClasses(win) === 'ytaf-subs-edge-sharp-black', subsClasses(win));
+    const opacity = rowOf('Subtitle Opacity');
+    t('Subtitle Opacity starts at 100% (Nuvio\'s 20 levels)', !!opacity &&
+      opacity.querySelector('.current-value').textContent === '100%');
+    if (opacity) {
+      opacity.click();
+      opacity.click();
+      const css = (win.document.getElementById('ytaf-subtitle-look') || {}).textContent || '';
+      t('...on to 90%: the lines are dimmed', opacity.querySelector('.current-value').textContent === '90%' &&
+        subsClasses(win) === 'ytaf-subs-edge-sharp-black ytaf-subs-opacity-p90' &&
+        /html\.ytaf-subs-opacity-p90 \.ytp-caption-segment \{ opacity: 0\.9 !important; \}/.test(css), subsClasses(win));
+    }
     t('...with no page error', errors.length === 0, errors[0]);
   }
 

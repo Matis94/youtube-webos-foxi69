@@ -100,6 +100,10 @@ export function softShadow(color, scale = 1) {
   return parts.join(', ');
 }
 
+/** Subtitle Opacity: Nuvio's levels, 95% to 5% in 5% steps (100% adds nothing). */
+export const OPACITIES = {};
+for (let pct = 95; pct >= 5; pct -= 5) OPACITIES[`p${pct}`] = pct / 100;
+
 /** The outline's colour: Outline's Black is Stremio's #222222. */
 export function outlineColor(style, colorKey) {
   const hex = OUTLINE_COLORS[colorKey] || OUTLINE_COLORS.black;
@@ -124,6 +128,9 @@ export function subtitleLookCss() {
     lines.push(`html.ytaf-subs-bg-${key} ${SEGMENT} { background-color: ${value} !important; }`);
   }
   lines.push(`html.ytaf-subs-bg-none ${WINDOW} { background-color: transparent !important; }`);
+  for (const [key, value] of Object.entries(OPACITIES)) {
+    lines.push(`html.ytaf-subs-opacity-${key} ${SEGMENT} { opacity: ${value} !important; }`);
+  }
   return lines.join('\n');
 }
 
@@ -137,6 +144,7 @@ export function subtitleLookClasses(settings, height) {
     out.push(`ytaf-subs-edge-${s.outline}-${colorKey}`);
   }
   if (BACKGROUNDS[s.background]) out.push(`ytaf-subs-bg-${s.background}`);
+  if (OPACITIES[s.opacity]) out.push(`ytaf-subs-opacity-${s.opacity}`);
   if (Number(height) > 0 && Number(height) <= 800) out.push('ytaf-vp-720');
   return out;
 }
@@ -149,6 +157,7 @@ export function allSubtitleLookClasses() {
     for (const colorKey of Object.keys(OUTLINE_COLORS)) out.push(`ytaf-subs-edge-${style}-${colorKey}`);
   }
   for (const key of Object.keys(BACKGROUNDS)) out.push(`ytaf-subs-bg-${key}`);
+  for (const key of Object.keys(OPACITIES)) out.push(`ytaf-subs-opacity-${key}`);
   return out;
 }
 
@@ -167,7 +176,8 @@ function applySubtitleLook() {
     textColor: configRead('subtitleTextColor'),
     outline: configRead('subtitleOutline'),
     outlineColor: configRead('subtitleOutlineColor'),
-    background: configRead('subtitleBackground')
+    background: configRead('subtitleBackground'),
+    opacity: configRead('subtitleOpacity')
   }, window.innerHeight);
   // The window's own class only: nothing to style while all are YouTube's.
   if (wanted.length > (wanted.indexOf('ytaf-vp-720') === -1 ? 0 : 1)) injectStyle();
@@ -179,7 +189,7 @@ function applySubtitleLook() {
 
 if (typeof window !== 'undefined') {
   applySubtitleLook();
-  for (const key of ['subtitleTextColor', 'subtitleOutline', 'subtitleOutlineColor', 'subtitleBackground']) {
+  for (const key of ['subtitleTextColor', 'subtitleOutline', 'subtitleOutlineColor', 'subtitleBackground', 'subtitleOpacity']) {
     configAddChangeListener(key, applySubtitleLook);
   }
 }

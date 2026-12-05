@@ -340,6 +340,10 @@ export const subtitleBackgroundModes = {
   black100: 'Black 100%'
 };
 
+/** Subtitle Opacity (subtitle-look.js): Nuvio's 100% to 5%. */
+export const subtitleOpacityModes = { default: '100%' };
+for (let pct = 95; pct >= 5; pct -= 5) subtitleOpacityModes[`p${pct}`] = `${pct}%`;
+
 /** Subtitle Position (caption-style.js). */
 export const subtitlePositionModes = {
   default: 'Default',
@@ -477,6 +481,7 @@ const configOptions = new Map([
   ['subtitleOutline', { default: 'default', desc: 'Subtitle Outline' }],
   ['subtitleOutlineColor', { default: 'black', desc: 'Subtitle Outline Colour' }],
   ['subtitleBackground', { default: 'default', desc: 'Subtitle Background' }],
+  ['subtitleOpacity', { default: 'default', desc: 'Subtitle Opacity' }],
   // caption-style.js: YouTube's own caption style record, kept. Not shown in the panel.
   ['captionStyleBackup', { default: {}, desc: 'Subtitle style kept' }],
   ['seekStep', { default: '0', desc: 'Left/Right Seek Step (Controls Hidden)' }],
