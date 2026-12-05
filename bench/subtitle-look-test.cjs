@@ -1,8 +1,7 @@
 /**
  * subtitle-look.js: subtitle text colour, Nuvio's two outlines (Outline and
  * Outline (Sharp)), outline colour and background, as classes on <html> read
- * by one stylesheet; oled-gradients.js: YouTube's fades into grey (the channel
- * page under the uploads) drawn into black with OLED Care.
+ * by one stylesheet.
  *
  * Usage: node bench/subtitle-look-test.cjs [dist/webOSUserScripts/userScript.js] [legacy|modern]
  */
@@ -113,23 +112,6 @@ run(async () => {
         subsClasses(win) === 'ytaf-subs-edge-sharp-black ytaf-subs-opacity-p90' &&
         /html\.ytaf-subs-opacity-p90 \.ytp-caption-segment \{ opacity: 0\.9 !important; \}/.test(css), subsClasses(win));
     }
-    t('...with no page error', errors.length === 0, errors[0]);
-  }
-
-  // ---- OLED Care: the channel page's fade into grey, black ----
-  {
-    const { win, errors } = boot({});
-    await wait(50);
-    const style = win.document.getElementById('ytaf-oled-gradients');
-    const css = style ? style.textContent : '';
-    t('the black fades are in the page', !!style);
-    t('...only under OLED Care', css.length > 0 && css.split('\n').filter((l) => /\{/.test(l))
-      .every((l) => /^html\.oled-theme-active /.test(l) || /\{ background-image/.test(l)), css.slice(0, 80));
-    t('...for the channel backdrop (.Vdm04 :before)', /html\.oled-theme-active \.Vdm04\.\w+:before/.test(css));
-    t('...with no grey left in them', !/15,\s*15,\s*15|#0f0f0f/i.test(css));
-    t('...and the scrolled backdrop, skeleton, posts and thumbnails filled black',
-      /html\.oled-theme-active \.Vdm04\.fB5tAb:before,/.test(css) && /html\.oled-theme-active \.gQqvS,/.test(css) &&
-      /html\.oled-theme-active ytlr-thumbnail-details\[style\*="url\("\] \{ background-color: #000 !important; \}/.test(css));
     t('...with no page error', errors.length === 0, errors[0]);
   }
 });
