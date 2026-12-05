@@ -27,8 +27,16 @@ run(async () => {
   const style = win.document.getElementById('ytaf-oled-gradients');
   const css = style ? style.textContent : '';
   t('the black fades are in the page', !!style);
-  t('...only under OLED-Care Mode', css.length > 0 && css.split('\n').filter((l) => /\{/.test(l))
-    .every((l) => /^html\.oled-theme-active /.test(l) || /\{ background-(?:image|color)/.test(l)), css.slice(0, 80));
+  // Every selector of every rule, one per line or several before a "{".
+  const rules = css.split('}').map((r) => r.trim()).filter(Boolean).map((r) => {
+    const open = r.indexOf('{');
+    return { selectors: r.slice(0, open).split(',').map((sel) => sel.trim()), body: r.slice(open + 1).trim() };
+  });
+  const ungated = rules.flatMap((r) => r.selectors).filter((sel) => !/^html\.oled-theme-active \S/.test(sel));
+  t('...every selector of every rule only under OLED-Care Mode', rules.length > 0 && ungated.length === 0, ungated[0]);
+  const notBackground = rules.find((r) => !/^background-(?:image|color): [^;]+ !important;$/.test(r.body));
+  t('...each rule one background declaration, nothing else', !notBackground,
+    notBackground && notBackground.selectors[0] + ' { ' + notBackground.body.slice(0, 120));
   t('...for the channel backdrop (.Vdm04 :before)', /html\.oled-theme-active \.Vdm04\.\w+:before/.test(css));
   t('...with no grey left in them', !/15,\s*15,\s*15|#0f0f0f/i.test(css));
   t('...the scrolled backdrop, posts and thumbnails with a picture filled black',

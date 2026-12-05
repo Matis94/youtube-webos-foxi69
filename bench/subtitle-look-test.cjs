@@ -25,6 +25,29 @@ const subsClasses = (win) => [...win.document.documentElement.classList]
 // The shadows of a text-shadow list (commas inside rgb() kept).
 const shadows = (value) => value.split(/, (?=-?[0-9.]+px )/);
 
+// A caption line as the player writes it: its look in an inline style.
+function addCaption(win) {
+  const doc = win.document;
+  const container = doc.createElement('div');
+  container.className = 'ytp-caption-window-container';
+  const windowEl = doc.createElement('div');
+  windowEl.className = 'caption-window';
+  const line = doc.createElement('span');
+  line.className = 'ytp-caption-segment';
+  line.setAttribute('style', 'color: rgb(255, 255, 255); background-color: rgba(8, 8, 8, 0.75); opacity: 1; text-shadow: none;');
+  line.textContent = 'A caption line';
+  windowEl.appendChild(line);
+  container.appendChild(windowEl);
+  doc.body.appendChild(container);
+  return line;
+}
+// What the line looks like now.
+const lookOf = (win, line) => {
+  const c = win.getComputedStyle(line);
+  return { color: c.color, background: c.backgroundColor, opacity: c.opacity, shadow: c.textShadow };
+};
+const sameLook = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
 const { t, run } = createReporter();
 
 run(async () => {
@@ -34,6 +57,52 @@ run(async () => {
     await wait(50);
     t('defaults: no subtitle class and no stylesheet', subsClasses(win) === '' &&
       !win.document.getElementById('ytaf-subtitle-look'), subsClasses(win));
+    const line = addCaption(win);
+    const look = lookOf(win, line);
+    t('...a caption line keeps the player\'s own look', look.color === 'rgb(255, 255, 255)' &&
+      look.background === 'rgba(8, 8, 8, 0.75)' && look.opacity === '1', JSON.stringify(look));
+    t('...with no page error', errors.length === 0, errors[0]);
+  }
+
+  // ---- The look on a caption line: set, then back to YouTube's ----
+  {
+    const { win, errors } = boot({
+      subtitleTextColor: 'orange', subtitleOutline: 'sharp', subtitleBackground: 'black75', subtitleOpacity: 'p50'
+    });
+    const line = addCaption(win);
+    const theirs = { color: 'rgb(255, 255, 255)', background: 'rgba(8, 8, 8, 0.75)', opacity: '1' };
+    await wait(50);
+    const look = lookOf(win, line);
+    t('a caption line: Orange text over the player\'s white', look.color === 'rgb(255, 165, 0)', look.color);
+    t('...Black 75% behind it', look.background === 'rgba(0, 0, 0, 0.75)', look.background);
+    t('...dimmed to 50%', look.opacity === '0.5', look.opacity);
+    // 24 shadows at 1080p; in a 720p window (ytaf-vp-720) the 2/3-size disk has 12.
+    const small = win.document.documentElement.classList.contains('ytaf-vp-720');
+    t('...with the sharp outline (no blur, black)', shadows(look.shadow).length === (small ? 12 : 24) &&
+      shadows(look.shadow).every((x) => / 0 rgba?\(0, 0, 0[,)]/.test(x)), look.shadow);
+
+    trustedKey(win, 404);
+    await until(() => win.document.querySelector('.ytaf-ui-container'));
+    const panel = win.document.querySelector('.ytaf-ui-container');
+    for (let i = 0; i < 20; i++) panel.ensurePage(i);
+    const rowOf = (label) => [...panel.querySelectorAll('.shortcut-control-row')]
+      .find((r) => (r.querySelector('.shortcut-label') || {}).textContent.trim() === label);
+    // Clicks a row on until it shows the value (at most once round).
+    const cycleTo = (label, value) => {
+      const row = rowOf(label);
+      if (!row) return false;
+      const shown = () => row.querySelector('.current-value').textContent;
+      for (let i = 0; i < 25 && shown() !== value; i++) row.click();
+      return shown() === value;
+    };
+    const back = cycleTo('Subtitle Text Colour', 'YouTube\'s Default') &&
+      cycleTo('Subtitle Outline', 'YouTube\'s Default') && cycleTo('Subtitle Background', 'YouTube\'s Default') &&
+      cycleTo('Subtitle Opacity', '100%');
+    await wait(50);
+    const after = lookOf(win, line);
+    t('...back to YouTube\'s Default in the panel: the player\'s look again', back && sameLook(
+      { color: after.color, background: after.background, opacity: after.opacity }, theirs) &&
+      shadows(after.shadow).length < 2, JSON.stringify(after));
     t('...with no page error', errors.length === 0, errors[0]);
   }
 
