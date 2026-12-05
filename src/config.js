@@ -305,7 +305,18 @@ export const subtitleTextColorModes = {
   lightGrey: 'Light Grey',
   grey: 'Grey',
   darkGrey: 'Dark Grey',
-  yellow: 'Yellow'
+  yellow: 'Yellow',
+  brightYellow: 'Bright Yellow',
+  orange: 'Orange',
+  red: 'Red',
+  lightRed: 'Light Red',
+  green: 'Green',
+  lightGreen: 'Light Green',
+  brightGreen: 'Bright Green',
+  cyan: 'Cyan',
+  blue: 'Blue',
+  magenta: 'Magenta',
+  black: 'Black'
 };
 
 /** Subtitle Outline (subtitle-look.js): Nuvio's two outlines. */
@@ -317,14 +328,7 @@ export const subtitleOutlineModes = {
 
 /** Subtitle Outline Colour (subtitle-look.js). */
 export const subtitleOutlineColorModes = {
-  black: 'Black',
-  white: 'White',
-  grey: 'Grey',
-  darkGrey: 'Dark Grey',
-  yellow: 'Yellow',
-  green: 'Green',
-  blue: 'Blue',
-  red: 'Red'
+  black: 'Black'
 };
 
 /** Subtitle Background (subtitle-look.js). */

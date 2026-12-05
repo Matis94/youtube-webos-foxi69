@@ -3,8 +3,8 @@
  * over the style picked in YouTube's own subtitle settings.
  *
  * TEXT COLOUR
- *   White, Light Grey (#d9d9d9, Nuvio's), Grey, Dark Grey or Yellow, or
- *   YouTube's Default.
+ *   Nuvio's subtitle palette (video.h video_legenda_texto_rgb) plus Grey and
+ *   Dark Grey, or YouTube's Default.
  *
  * OUTLINE (from Nuvio, Nuvio_webOS_2.0.9.3, text.c)
  *   Outline is Stremio's soft ring (sombraSuave): 8 shadows at ±2.25 px at
@@ -30,19 +30,23 @@ export const TEXT_COLORS = {
   lightGrey: '#d9d9d9',
   grey: '#b3b3b3',
   darkGrey: '#8c8c8c',
-  yellow: '#ffde30'
+  yellow: '#ffde30',
+  brightYellow: '#ffff00',
+  orange: '#ffa500',
+  red: '#ff5050',
+  lightRed: '#ff6b6b',
+  green: '#40e070',
+  lightGreen: '#90ee90',
+  brightGreen: '#00ff00',
+  cyan: '#00ffff',
+  blue: '#4e9cff',
+  magenta: '#ff00ff',
+  black: '#121212'
 };
 
-/** Nuvio's border colours, plus Grey and Dark Grey. */
+/** The outline is black. */
 export const OUTLINE_COLORS = {
-  black: '#000000',
-  white: '#ffffff',
-  grey: '#808080',
-  darkGrey: '#404040',
-  yellow: '#ffde30',
-  green: '#40e070',
-  blue: '#4e9cff',
-  red: '#ff5050'
+  black: '#000000'
 };
 
 export const BACKGROUNDS = {

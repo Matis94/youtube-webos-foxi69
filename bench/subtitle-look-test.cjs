@@ -50,6 +50,10 @@ run(async () => {
     t('...and the stylesheet is in the page', !!style);
     const css = style ? style.textContent : '';
     t('Light Grey is Nuvio\'s #d9d9d9', /html\.ytaf-subs-color-lightGrey \.ytp-caption-segment \{ color: #d9d9d9 !important; \}/.test(css));
+    t('Nuvio\'s palette is there (Orange #ffa500, Cyan #00ffff, Magenta #ff00ff)',
+      /ytaf-subs-color-orange \.ytp-caption-segment \{ color: #ffa500/.test(css) &&
+      /ytaf-subs-color-cyan \.ytp-caption-segment \{ color: #00ffff/.test(css) &&
+      /ytaf-subs-color-magenta \.ytp-caption-segment \{ color: #ff00ff/.test(css));
     const sharp = (/html\.ytaf-subs-edge-sharp-black \.ytp-caption-segment \{ text-shadow: ([^!]+) !important; \}/.exec(css) || [])[1] || '';
     const parts = shadows(sharp.trim());
     t('Outline (Sharp): a 2 px disk of whole-pixel copies (24), no blur', parts.length === 24 &&
@@ -95,9 +99,8 @@ run(async () => {
       subsClasses(win) === 'ytaf-subs-edge-sharp-black', subsClasses(win));
     t('...and Outline Colour is live', color.style.opacity === '1', color.style.opacity);
     color.click();
-    color.click();
-    t('Outline Colour on to Grey', color.querySelector('.current-value').textContent === 'Grey' &&
-      subsClasses(win) === 'ytaf-subs-edge-sharp-grey', subsClasses(win));
+    t('Outline Colour has Black only', color.querySelector('.current-value').textContent === 'Black' &&
+      subsClasses(win) === 'ytaf-subs-edge-sharp-black', subsClasses(win));
     t('...with no page error', errors.length === 0, errors[0]);
   }
 
@@ -110,7 +113,7 @@ run(async () => {
     t('the black fades are in the page', !!style);
     t('...only under OLED Care', css.length > 0 && css.split('\n').filter((l) => /\{/.test(l))
       .every((l) => /^html\.oled-theme-active /.test(l) || /\{ background-image/.test(l)), css.slice(0, 80));
-    t('...for the channel backdrop (.Vdm04 :before)', /html\.oled-theme-active \.Vdm04\.[\w]+:before/.test(css));
+    t('...for the channel backdrop (.Vdm04 :before)', /html\.oled-theme-active \.Vdm04\.\w+:before/.test(css));
     t('...with no grey left in them', !/15,\s*15,\s*15|#0f0f0f/i.test(css));
     t('...with no page error', errors.length === 0, errors[0]);
   }
