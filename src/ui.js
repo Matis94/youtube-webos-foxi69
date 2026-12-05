@@ -1144,7 +1144,7 @@ function createOptionsPanel() {
   createAlignedCycleControl('subtitleTextColor', subtitleTextColorModes),
   createAlignedCycleControl('subtitleOutline', subtitleOutlineModes),
   elSubtitleOutlineColor,
-  createElement('div', { text: 'Outline: a soft ring, as in Stremio. Outline (Sharp): a crisp edge with no blur, as in Nuvio. Over the size and font set in YouTube\'s own settings', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
+  createElement('div', { text: 'Outline: a soft ring around the letters. Outline (Sharp): a crisp edge with no blur. Over the size and font set in YouTube\'s own settings', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
   createAlignedCycleControl('subtitleBackground', subtitleBackgroundModes),
   createConfigCheckbox('forceOriginalAudio'),
   createConfigCheckbox('audioOnlyStream'),
