@@ -298,6 +298,44 @@ export function subtitleDelayMs(mode) {
   return (match[1] === 'm' ? -1 : 1) * Number(match[2]);
 }
 
+/** Subtitle Text Colour (subtitle-look.js). */
+export const subtitleTextColorModes = {
+  default: "YouTube's Default",
+  white: 'White',
+  lightGrey: 'Light Grey',
+  grey: 'Grey',
+  darkGrey: 'Dark Grey',
+  yellow: 'Yellow'
+};
+
+/** Subtitle Outline (subtitle-look.js): Nuvio's two outlines. */
+export const subtitleOutlineModes = {
+  default: "YouTube's Default",
+  soft: 'Outline',
+  sharp: 'Outline (Sharp)'
+};
+
+/** Subtitle Outline Colour (subtitle-look.js). */
+export const subtitleOutlineColorModes = {
+  black: 'Black',
+  white: 'White',
+  grey: 'Grey',
+  darkGrey: 'Dark Grey',
+  yellow: 'Yellow',
+  green: 'Green',
+  blue: 'Blue',
+  red: 'Red'
+};
+
+/** Subtitle Background (subtitle-look.js). */
+export const subtitleBackgroundModes = {
+  default: "YouTube's Default",
+  none: 'None',
+  black50: 'Black 50%',
+  black75: 'Black 75%',
+  black100: 'Black 100%'
+};
+
 /** Subtitle Position (caption-style.js). */
 export const subtitlePositionModes = {
   default: 'Default',
@@ -430,6 +468,11 @@ const configOptions = new Map([
   ['subtitlePosition', { default: 'default', desc: 'Subtitle Position' }],
   // caption-style.js: the subtitles' times moved (subtitleDelayModes).
   ['subtitleDelay', { default: 'off', desc: 'Subtitle Delay' }],
+  // subtitle-look.js: colour, outline and background of the subtitles.
+  ['subtitleTextColor', { default: 'default', desc: 'Subtitle Text Colour' }],
+  ['subtitleOutline', { default: 'default', desc: 'Subtitle Outline' }],
+  ['subtitleOutlineColor', { default: 'black', desc: 'Subtitle Outline Colour' }],
+  ['subtitleBackground', { default: 'default', desc: 'Subtitle Background' }],
   // caption-style.js: YouTube's own caption style record, kept. Not shown in the panel.
   ['captionStyleBackup', { default: {}, desc: 'Subtitle style kept' }],
   ['seekStep', { default: '0', desc: 'Left/Right Seek Step (Controls Hidden)' }],
