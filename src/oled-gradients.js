@@ -611,7 +611,9 @@ export const OLED_GRADIENTS = [
  * scrolled :before (a #0f0f0f block under the rows), the loading skeleton,
  * community post tiles and a thumbnail's space before its picture loads
  * (all #212121). Each is a block that is already opaque, so black hides
- * nothing that showed before.
+ * nothing that showed before. Only thumbnails with a picture (its url is in
+ * the style YouTube writes): the channel's Videos, Shorts, Playlists... tiles
+ * are thumbnails with none, and keep their grey.
  */
 export const OLED_FILLS = [
   '.Vdm04.IFZMkd:before',
@@ -628,7 +630,7 @@ export const OLED_FILLS = [
   '.Vdm04.jxtlY:before',
   '.gQqvS',
   '.IF1t9e',
-  'ytlr-thumbnail-details'
+  'ytlr-thumbnail-details[style*="url("]'
 ];
 
 /** Shorts tiles: the fade under the title ends in #0b0b0b. */
