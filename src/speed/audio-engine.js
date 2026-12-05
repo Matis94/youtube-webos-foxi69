@@ -1,3 +1,4 @@
+import { StreamResampler } from './resampler.js';
 import { WsolaStretcher } from './wsola.js';
 
 const DRIFT_WINDOW = 30;
@@ -56,6 +57,8 @@ export class AudioEngine {
     this.stretcher = null;
     this.stretcherRate = null;
     this.stretcherChannels = null;
+    // Made with each stretcher (tick()).
+    this.resampler = null;
 
     this.nextWhen = 0;
     this.inPos = 0;
@@ -548,6 +551,16 @@ export class AudioEngine {
           speed: this.speed
         });
         this.stretcher.setSpeed(this.speed);
+        // The stretcher's output goes to the context's rate here, in one
+        // stream, not buffer by buffer in the browser (resampler.js, #97). It
+        // starts and ends with the stretcher: every re-anchor, stall and
+        // resync drops the stretcher, and so a new one starts here, at a new
+        // place in the content.
+        this.resampler = new StreamResampler({
+          inRate: b.rate,
+          outRate: this.ctx.sampleRate,
+          channels: b.ch.length
+        });
       }
 
       const pcmToPush = this.extractPcm(this.inPos, this.chunkS * this.speed);
@@ -565,15 +578,22 @@ export class AudioEngine {
           Math.floor(this.chunkS * this.stretcherRate)
         );
         const pulled = this.stretcher.pull(toPull);
-        if (pulled && pulled[0] && pulled[0].length > 0) {
-          const len = pulled[0].length;
+        // At the context's rate: a buffer at any other rate is resampled by
+        // the browser on its own, and each boundary then hisses (#97).
+        const out =
+          pulled && pulled[0] && pulled[0].length > 0
+            ? this.resampler.push(pulled)
+            : null;
+        if (out && out[0].length > 0) {
+          const outRate = this.resampler.outRate;
+          const len = out[0].length;
           const buf = this.ctx.createBuffer(
             this.stretcherChannels,
             len,
-            this.stretcherRate
+            outRate
           );
           for (let c = 0; c < this.stretcherChannels; c++) {
-            buf.copyToChannel(pulled[c], c);
+            buf.copyToChannel(out[c], c);
           }
 
           const node = this.ctx.createBufferSource();
@@ -584,15 +604,15 @@ export class AudioEngine {
           const srcInfo = {
             node,
             when: this.nextWhen,
-            dur: len / this.stretcherRate,
+            dur: len / outRate,
             // The content it starts at: where a resync reads what was heard.
             content: this.outContent
           };
           this.sources.add(srcInfo);
           node.onended = () => this.sources.delete(srcInfo);
 
-          this.nextWhen += len / this.stretcherRate;
-          this.outContent += (len / this.stretcherRate) * this.speed;
+          this.nextWhen += len / outRate;
+          this.outContent += (len / outRate) * this.speed;
         }
       }
     }

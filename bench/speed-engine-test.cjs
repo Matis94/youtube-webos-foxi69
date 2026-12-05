@@ -23,14 +23,15 @@ const { t, run: runTest } = createReporter();
 
 const RATE = 48000;
 const FRAME = 1024;
-const FRAME_S = FRAME / RATE;
 const TICK_S = 0.05;
 const CFG = { codec: 'mp4a.40.2', sampleRate: RATE, numberOfChannels: 2, description: new Uint8Array([0x11, 0x90]) };
 
 /** A fake TV around one engine. */
-function setup(AudioEngine, { speed = 1.5, start = 0, videoRate = 1, errors = [] } = {}) {
+function setup(AudioEngine, { speed = 1.5, start = 0, videoRate = 1, errors = [], ctxRate = RATE, pcmRate = RATE } = {}) {
+  const frameS = FRAME / pcmRate;
   const ctx = {
     currentTime: 10,
+    sampleRate: ctxRate,
     state: 'running',
     destination: {},
     sources: [],
@@ -79,11 +80,11 @@ function setup(AudioEngine, { speed = 1.5, start = 0, videoRate = 1, errors = []
       const t0 = chunk.timestamp / 1e6;
       this.output({
         timestamp: chunk.timestamp,
-        sampleRate: RATE,
+        sampleRate: pcmRate,
         numberOfFrames: FRAME,
         numberOfChannels: 2,
         copyTo(buf, { planeIndex }) {
-          for (let i = 0; i < FRAME; i++) buf[i] = (t0 + i / RATE) * (planeIndex ? -1 : 1);
+          for (let i = 0; i < FRAME; i++) buf[i] = (t0 + i / pcmRate) * (planeIndex ? -1 : 1);
         },
         close() {}
       });
@@ -113,8 +114,8 @@ function setup(AudioEngine, { speed = 1.5, start = 0, videoRate = 1, errors = []
   /** The video's frames for `from` to `to` seconds of content, as the SourceBuffer hands them over. */
   const push = (from, to) => {
     const chunks = [];
-    for (let k = Math.round(from / FRAME_S); k * FRAME_S < to; k++) {
-      chunks.push({ pts: k * FRAME_S, duration: FRAME_S, data: new Uint8Array(4), key: true });
+    for (let k = Math.round(from / frameS); k * frameS < to; k++) {
+      chunks.push({ pts: k * frameS, duration: frameS, data: new Uint8Array(4), key: true });
     }
     engine.push(chunks);
   };
@@ -175,11 +176,11 @@ function offsets(sources, video, { skip = 0.06 } = {}) {
     if (prevEnd === null || Math.abs(s.when - prevEnd) > 1e-6) restart = s.when;
     const ch = s.buffer.data[0];
     for (let i = 0; i < ch.length; i += 64) {
-      const at = s.when + i / RATE;
+      const at = s.when + i / s.buffer.sampleRate;
       if (at - restart < skip) continue;
       out.push(Math.abs(ch[i] - video(at)));
     }
-    prevEnd = s.when + s.buffer.length / RATE;
+    prevEnd = s.when + s.buffer.length / s.buffer.sampleRate;
   }
   return out;
 }
@@ -216,6 +217,35 @@ runTest(async () => {
       off.length > 1000 && within(off, 0.06), `max ${max(off).toFixed(3)} s over ${off.length}`);
     t(`${speed}x: both channels`, q.every((s) => s.buffer.data[1].every((v, i) => v === -s.buffer.data[0][i])));
     t(`${speed}x: no error`, env.errors.length === 0, env.errors.map(String).join());
+    env.engine.destroy();
+  }
+
+  // ---- Decoded audio at another rate than the AudioContext's (#97) ----
+  // webOS 4-6 decode YouTube's AAC at 44.1 kHz while the context runs at
+  // 48 kHz. Buffers at 44.1 kHz were resampled by the browser one by one, and
+  // every boundary hissed: the engine must hand over buffers at the context's
+  // rate, still back to back and in step with the picture.
+  for (const [pcmRate, ctxRate] of [[44100, 48000], [48000, 44100]]) {
+    const env = setup(AudioEngine, { speed: 1.25, pcmRate, ctxRate });
+    env.engine.configure({ ...CFG, sampleRate: pcmRate });
+    await tick();
+    env.push(0, 30);
+    const c0 = env.ctx.currentTime;
+    const v0 = env.video.currentTime;
+    env.run(4);
+    const q = env.ctx.sources;
+    const rates = new Set(q.map((s) => s.buffer.sampleRate));
+    t(`${pcmRate} Hz audio, ${ctxRate} Hz context: every buffer is at the context's rate`,
+      q.length > 20 && rates.size === 1 && rates.has(ctxRate), `${q.length} buffers at ${[...rates].join(', ')} Hz`);
+    let gaps = 0;
+    for (let i = 1; i < q.length; i++) {
+      if (Math.abs(q[i].when - (q[i - 1].when + q[i - 1].buffer.length / ctxRate)) > 1e-6) gaps++;
+    }
+    t(`${pcmRate} Hz audio, ${ctxRate} Hz context: the buffers follow each other with no gap or overlap`, gaps === 0, `${gaps} gaps`);
+    const off = offsets(q, (T) => v0 + (T - c0) * 1.25);
+    t(`${pcmRate} Hz audio, ${ctxRate} Hz context: every queued sample is the content the picture shows then (within 60 ms)`,
+      off.length > 1000 && within(off, 0.06), `max ${max(off).toFixed(3)} s over ${off.length}`);
+    t(`${pcmRate} Hz audio, ${ctxRate} Hz context: no error`, env.errors.length === 0, env.errors.map(String).join());
     env.engine.destroy();
   }
 

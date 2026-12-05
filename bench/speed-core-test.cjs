@@ -1,6 +1,7 @@
 /**
  * The playback speed's core, without a TV: the WSOLA time stretch
- * (src/speed/wsola.js) and the MP4 / WebM parsing and rewriting
+ * (src/speed/wsola.js), the resampler to the AudioContext's rate
+ * (src/speed/resampler.js) and the MP4 / WebM parsing and rewriting
  * (src/speed/containers.js).
  *
  * WSOLA gets sine waves: the output must last 1/speed of the input, keep the
@@ -18,6 +19,7 @@ const { pathToFileURL } = require('url');
 const { createReporter } = require('./harness.cjs');
 
 const WSOLA = pathToFileURL(path.resolve(__dirname, '../src/speed/wsola.js')).href;
+const RESAMPLER = pathToFileURL(path.resolve(__dirname, '../src/speed/resampler.js')).href;
 const CONTAINERS = pathToFileURL(path.resolve(__dirname, '../src/speed/containers.js')).href;
 const {
   ascii, u32, u16, bytes, box, fullbox, MP4_TIMESCALE, ASC, esds, audioSampleEntry, mp4Init, mp4Fragment,
@@ -468,7 +470,91 @@ async function webmTests() {
   }
 }
 
+/**
+ * The resampler (src/speed/resampler.js), from the decoded audio's rate to
+ * the AudioContext's (#97). Above all its output must not depend on how the
+ * input is cut into pushes: the engine pushes it ~100 ms at a time, and a
+ * resampler that starts over at each push puts back the hiss at every
+ * buffer boundary that it is there to remove.
+ */
+async function resamplerTests() {
+  const { StreamResampler } = await import(RESAMPLER);
+  const resample = (input, inRate, outRate, sizes) => {
+    const r = new StreamResampler({ inRate, outRate, channels: input.length });
+    const out = input.map(() => []);
+    let k = 0;
+    for (let i = 0; i < input[0].length; ) {
+      const n = sizes ? sizes[k++ % sizes.length] : input[0].length;
+      r.push(input.map((c) => c.subarray(i, Math.min(i + n, c.length)))).forEach((c, ch) => {
+        out[ch].push(c);
+      });
+      i += n;
+    }
+    return out.map(concat);
+  };
+
+  for (const [inRate, outRate] of [[44100, 48000], [48000, 44100]]) {
+    const N = inRate * 2;
+    const tone = sine(440, N, { rate: inRate });
+    const [got] = resample([tone], inRate, outRate);
+    const expected = (N * outRate) / inRate;
+    // Two input samples wait for the next push: ~2 output samples short.
+    t(`resampler ${inRate} -> ${outRate}: output is input x the rate ratio`,
+      expected - got.length >= 0 && expected - got.length <= 3, `${got.length} for ${expected}`);
+    const f = frequency(got, outRate);
+    t(`resampler ${inRate} -> ${outRate}: 440 Hz stays 440 Hz`, Math.abs(f - 440) < 4.4, f.toFixed(2));
+    // Against the same tone made at the output rate: the cubic is near exact
+    // on a 440 Hz sine (linear interpolation is off by ~1e-3 here).
+    const ideal = sine(440, got.length, { rate: outRate });
+    let err = 0;
+    for (let i = 0; i < got.length; i++) err = Math.max(err, Math.abs(got[i] - ideal[i]));
+    t(`resampler ${inRate} -> ${outRate}: the samples are the tone at the new rate`, err < 2e-4, err.toExponential(2));
+  }
+
+  // The same output, sample for sample, however the input is cut: one push,
+  // the engine's ~100 ms pushes, single samples, and odd mixed sizes, on two
+  // channels with different content.
+  {
+    const inRate = 44100;
+    const N = inRate;
+    const left = concat([sine(440, N / 2, { rate: inRate }), sine(3000, N / 2, { rate: inRate, amp: 0.3 })]);
+    const right = sine(1234.5, N, { rate: inRate, amp: 0.4 });
+    const whole = resample([left, right], inRate, 48000);
+    for (const [name, sizes] of [['100 ms', [4410]], ['1 sample', [1]], ['mixed', [1, 2, 3, 517, 4410, 7, 1999]]]) {
+      const parts = resample([left, right], inRate, 48000, sizes);
+      let diff = 0;
+      for (let ch = 0; ch < 2; ch++) {
+        for (let i = 0; i < whole[ch].length; i++) diff = Math.max(diff, Math.abs(whole[ch][i] - parts[ch][i]));
+      }
+      t(`resampler: pushes of ${name} give the same output as one push`,
+        parts[0].length === whole[0].length && parts[1].length === whole[1].length && diff < 1e-7,
+        `${parts[0].length} vs ${whole[0].length} samples, max diff ${diff}`);
+    }
+  }
+
+  // The same rate: handed back as it is, no copy, nothing held back.
+  {
+    const r = new StreamResampler({ inRate: 48000, outRate: 48000, channels: 2 });
+    const input = [sine(440, 1000), sine(880, 1000)];
+    const got = r.push(input);
+    t('resampler: the same rate passes through untouched', got === input && got[0] === input[0]);
+  }
+
+  // reset(): starts over as a new stream.
+  {
+    const tone = sine(440, 5000, { rate: 44100 });
+    const r = new StreamResampler({ inRate: 44100, outRate: 48000, channels: 1 });
+    const first = r.push([tone])[0].slice();
+    r.push([sine(1000, 333, { rate: 44100 })]);
+    r.reset();
+    const again = r.push([tone])[0];
+    t('resampler: after reset() the same input gives the same output again',
+      sameSamples(Array.from(first), Array.from(again)));
+  }
+}
+
 runTest(async () => {
   await wsolaTests();
+  await resamplerTests();
   await mp4Tests();
   await webmTests();});
