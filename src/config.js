@@ -306,17 +306,9 @@ export const subtitleTextColorModes = {
   grey: 'Grey',
   darkGrey: 'Dark Grey',
   yellow: 'Yellow',
-  brightYellow: 'Bright Yellow',
   orange: 'Orange',
   red: 'Red',
-  lightRed: 'Light Red',
-  green: 'Green',
-  lightGreen: 'Light Green',
-  brightGreen: 'Bright Green',
-  cyan: 'Cyan',
-  blue: 'Blue',
-  magenta: 'Magenta',
-  black: 'Black'
+  lightRed: 'Light Red'
 };
 
 /** Subtitle Outline (subtitle-look.js): Nuvio's two outlines. */

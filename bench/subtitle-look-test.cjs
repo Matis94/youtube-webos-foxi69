@@ -50,10 +50,11 @@ run(async () => {
     t('...and the stylesheet is in the page', !!style);
     const css = style ? style.textContent : '';
     t('Light Grey is Nuvio\'s #d9d9d9', /html\.ytaf-subs-color-lightGrey \.ytp-caption-segment \{ color: #d9d9d9 !important; \}/.test(css));
-    t('Nuvio\'s palette is there (Orange #ffa500, Cyan #00ffff, Magenta #ff00ff)',
+    t('Orange, Red and Light Red are there, and no other Nuvio colour',
       /ytaf-subs-color-orange \.ytp-caption-segment \{ color: #ffa500/.test(css) &&
-      /ytaf-subs-color-cyan \.ytp-caption-segment \{ color: #00ffff/.test(css) &&
-      /ytaf-subs-color-magenta \.ytp-caption-segment \{ color: #ff00ff/.test(css));
+      /ytaf-subs-color-red \.ytp-caption-segment \{ color: #ff5050/.test(css) &&
+      /ytaf-subs-color-lightRed \.ytp-caption-segment \{ color: #ff6b6b/.test(css) &&
+      (css.match(/ytaf-subs-color-/g) || []).length === 8);
     const sharp = (/html\.ytaf-subs-edge-sharp-black \.ytp-caption-segment \{ text-shadow: ([^!]+) !important; \}/.exec(css) || [])[1] || '';
     const parts = shadows(sharp.trim());
     t('Outline (Sharp): a 2 px disk of whole-pixel copies (24), no blur', parts.length === 24 &&
