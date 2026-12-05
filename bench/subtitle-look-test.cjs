@@ -126,6 +126,9 @@ run(async () => {
       .every((l) => /^html\.oled-theme-active /.test(l) || /\{ background-image/.test(l)), css.slice(0, 80));
     t('...for the channel backdrop (.Vdm04 :before)', /html\.oled-theme-active \.Vdm04\.\w+:before/.test(css));
     t('...with no grey left in them', !/15,\s*15,\s*15|#0f0f0f/i.test(css));
+    t('...and the scrolled backdrop, skeleton, posts and thumbnails filled black',
+      /html\.oled-theme-active \.Vdm04\.fB5tAb:before,/.test(css) && /html\.oled-theme-active \.gQqvS,/.test(css) &&
+      /html\.oled-theme-active ytlr-thumbnail-details \{ background-color: #000 !important; \}/.test(css));
     t('...with no page error', errors.length === 0, errors[0]);
   }
 });

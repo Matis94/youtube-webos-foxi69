@@ -606,13 +606,44 @@ export const OLED_GRADIENTS = [
   ]
 ];
 
+/**
+ * Solid fills YouTube leaves grey under OLED Care: the channel backdrop's
+ * scrolled :before (a #0f0f0f block under the rows), the loading skeleton,
+ * community post tiles and a thumbnail's space before its picture loads
+ * (all #212121). Each is a block that is already opaque, so black hides
+ * nothing that showed before.
+ */
+export const OLED_FILLS = [
+  '.Vdm04.IFZMkd:before',
+  '.Vdm04.KECKYc:before',
+  '.Vdm04.KWY3Me:before',
+  '.Vdm04.KWY3Me.dhkBlb:before',
+  '.Vdm04.RHayA:before',
+  '.Vdm04.RHayA.dhkBlb:before',
+  '.Vdm04.ZQBeUc:before',
+  '.Vdm04.ZQBeUc.dhkBlb:before',
+  '.Vdm04.awrNff:before',
+  '.Vdm04.fB5tAb:before',
+  '.Vdm04.fB5tAb.dhkBlb:before',
+  '.Vdm04.jxtlY:before',
+  '.gQqvS',
+  '.IF1t9e',
+  'ytlr-thumbnail-details'
+];
+
+/** Shorts tiles: the fade under the title ends in #0b0b0b. */
+const TILE_FADES = [
+  [['.bel0Db'], 'linear-gradient(to bottom,transparent 50%,#000 100%)']
+];
+
 const STYLE_ID = 'ytaf-oled-gradients';
 
 /** The rules, each selector under html.oled-theme-active. */
 export function oledGradientCss() {
-  return OLED_GRADIENTS.map(([selectors, image]) =>
-    `${selectors.map((sel) => `html.oled-theme-active ${sel}`).join(',\n')} { background-image: ${image} !important; }`
-  ).join('\n');
+  const under = (selectors) => selectors.map((sel) => `html.oled-theme-active ${sel}`).join(',\n');
+  return OLED_GRADIENTS.concat(TILE_FADES).map(([selectors, image]) =>
+    `${under(selectors)} { background-image: ${image} !important; }`
+  ).concat(`${under(OLED_FILLS)} { background-color: #000 !important; }`).join('\n');
 }
 
 /** Puts the rules in the page once; they act only while OLED Care is on. */
