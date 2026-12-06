@@ -311,11 +311,12 @@ export const subtitleTextColorModes = {
   lightRed: 'Light Red'
 };
 
-/** Subtitle Outline (subtitle-look.js): a soft and a sharp outline. */
+/** Subtitle Outline (subtitle-look.js). */
 export const subtitleOutlineModes = {
   default: "YouTube's Default",
-  soft: 'Outline',
-  sharp: 'Outline (Sharp)'
+  soft: 'Outline (soft)',
+  sharp: 'Outline (sharp)',
+  bold: 'Outline (bold)'
 };
 
 /** Subtitle Outline Colour (subtitle-look.js). */

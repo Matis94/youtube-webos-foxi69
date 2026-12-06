@@ -7,13 +7,14 @@
  *   or YouTube's Default.
  *
  * OUTLINE
- *   Outline is a soft ring: 8 shadows at ±2.25 px at 1080p, blurred 2.25 px;
- *   with Black it is #222222.
- *   Outline (Sharp) is a crisp edge: the letter grown by a 2 px disk at
+ *   Outline (soft) is a soft ring: 8 shadows at ±2.25 px at 1080p, blurred
+ *   2.25 px; with Black it is #222222.
+ *   Outline (sharp) is a crisp edge: the letter grown by a 2 px disk at
  *   1080p, with no blur; each whole-pixel offset in the disk gets coverage
  *   r + 1 - distance, so the corners stay round. With Black it is pure
- *   #000000. On a 720p window both are 2/3 as thick. The outline colour is
- *   Black.
+ *   #000000. Outline (bold) is 8 black shadows at ±2.75 px at 1080p,
+ *   with no blur and 92% opacity. On a 720p window all three outlines are
+ *   2/3 as thick.
  *
  * BACKGROUND
  *   None (no box behind the lines, nor behind the caption window), Black 50%,
@@ -67,7 +68,7 @@ function px(v) {
   return `${Math.round(v * 100) / 100}px`;
 }
 
-/** Outline (Sharp): copies at each whole-pixel offset of a disk, no blur. */
+/** Outline (sharp): copies at each whole-pixel offset of a disk, no blur. */
 export function sharpShadow(color, scale = 1) {
   const r = 2 * scale;
   const reach = Math.ceil(r) + 1;
@@ -83,24 +84,39 @@ export function sharpShadow(color, scale = 1) {
   return parts.join(', ');
 }
 
-/** Outline: 8 shadows ±2.25 px at 1080p, blurred 2.25 px. */
-export function softShadow(color, scale = 1) {
-  const o = 2.25 * scale;
+function ringShadow(color, offset, blur) {
   const parts = [];
   for (const dy of [-1, 0, 1]) {
     for (const dx of [-1, 0, 1]) {
       if (!dx && !dy) continue;
-      parts.push(`${px(dx * o)} ${px(dy * o)} ${px(o)} ${rgba(color, 1)}`);
+      parts.push(`${px(dx * offset)} ${px(dy * offset)} ${blur} ${color}`);
     }
   }
   return parts.join(', ');
 }
 
+/** Outline (soft): 8 shadows ±2.25 px at 1080p, blurred 2.25 px. */
+export function softShadow(color, scale = 1) {
+  const offset = 2.25 * scale;
+  return ringShadow(rgba(color, 1), offset, px(offset));
+}
+
+/** Outline (bold): 8 unblurred offsets at 92% opacity. */
+function boldShadow(color, scale = 1) {
+  return ringShadow(rgba(color, 0.92), 2.75 * scale, '0');
+}
+
+const OUTLINE_SHADOWS = new Map([
+  ['soft', softShadow],
+  ['sharp', sharpShadow],
+  ['bold', boldShadow]
+]);
+
 /** Subtitle Opacity: 95% to 5% in 5% steps (100% adds nothing). */
 export const OPACITIES = {};
 for (let pct = 95; pct >= 5; pct -= 5) OPACITIES[`p${pct}`] = pct / 100;
 
-/** The outline's colour: the soft Outline's Black is #222222. */
+/** The outline's colour: Outline (soft) uses #222222 for Black. */
 export function outlineColor(style, colorKey) {
   const hex = OUTLINE_COLORS[colorKey] || OUTLINE_COLORS.black;
   return style === 'soft' && hex === '#000000' ? '#222222' : hex;
@@ -111,8 +127,7 @@ export function subtitleLookCss() {
   for (const [key, hex] of Object.entries(TEXT_COLORS)) {
     lines.push(`html.ytaf-subs-color-${key} ${SEGMENT} { color: ${hex} !important; }`);
   }
-  for (const style of ['soft', 'sharp']) {
-    const shadow = style === 'soft' ? softShadow : sharpShadow;
+  for (const [style, shadow] of OUTLINE_SHADOWS) {
     for (const colorKey of Object.keys(OUTLINE_COLORS)) {
       const color = outlineColor(style, colorKey);
       const cls = `ytaf-subs-edge-${style}-${colorKey}`;
@@ -135,7 +150,7 @@ export function subtitleLookClasses(settings, height) {
   const s = settings || {};
   const out = [];
   if (TEXT_COLORS[s.textColor]) out.push(`ytaf-subs-color-${s.textColor}`);
-  if (s.outline === 'soft' || s.outline === 'sharp') {
+  if (OUTLINE_SHADOWS.has(s.outline)) {
     const colorKey = OUTLINE_COLORS[s.outlineColor] ? s.outlineColor : 'black';
     out.push(`ytaf-subs-edge-${s.outline}-${colorKey}`);
   }
@@ -149,7 +164,7 @@ export function subtitleLookClasses(settings, height) {
 export function allSubtitleLookClasses() {
   const out = ['ytaf-vp-720'];
   for (const key of Object.keys(TEXT_COLORS)) out.push(`ytaf-subs-color-${key}`);
-  for (const style of ['soft', 'sharp']) {
+  for (const style of OUTLINE_SHADOWS.keys()) {
     for (const colorKey of Object.keys(OUTLINE_COLORS)) out.push(`ytaf-subs-edge-${style}-${colorKey}`);
   }
   for (const key of Object.keys(BACKGROUNDS)) out.push(`ytaf-subs-bg-${key}`);

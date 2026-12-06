@@ -1,7 +1,6 @@
 /**
- * subtitle-look.js: subtitle text colour, two outlines (Outline and Outline
- * (Sharp)), outline colour, background and opacity, as classes on <html> read
- * by one stylesheet.
+ * subtitle-look.js: subtitle text colour, outlines, outline colour, background
+ * and opacity, as classes on <html> read by one stylesheet.
  *
  * Usage: node bench/subtitle-look-test.cjs [dist/webOSUserScripts/userScript.js] [legacy|modern]
  */
@@ -106,7 +105,7 @@ run(async () => {
     t('...with no page error', errors.length === 0, errors[0]);
   }
 
-  // ---- Light Grey text, Outline (Sharp) in Black, no background ----
+  // ---- Light Grey text, Outline (sharp) in Black, no background ----
   {
     const { win, errors } = boot({
       subtitleTextColor: 'lightGrey', subtitleOutline: 'sharp', subtitleOutlineColor: 'black', subtitleBackground: 'none'
@@ -125,7 +124,7 @@ run(async () => {
       (css.match(/ytaf-subs-color-/g) || []).length === 8);
     const sharp = (/html\.ytaf-subs-edge-sharp-black \.ytp-caption-segment \{ text-shadow: ([^!]+) !important; \}/.exec(css) || [])[1] || '';
     const parts = shadows(sharp.trim());
-    t('Outline (Sharp): a 2 px disk of whole-pixel copies (24), no blur', parts.length === 24 &&
+    t('Outline (sharp): a 2 px disk of whole-pixel copies (24), no blur', parts.length === 24 &&
       parts.every((p) => / 0 rgba?\(/.test(p)), String(parts.length));
     t('...pure black, round corners at partial coverage', parts.includes('2px 0px 0 rgb(0, 0, 0)') &&
       parts.includes('2px 1px 0 rgba(0, 0, 0, 0.76)') && parts.includes('2px 2px 0 rgba(0, 0, 0, 0.17)'));
@@ -142,7 +141,7 @@ run(async () => {
     const css = (win.document.getElementById('ytaf-subtitle-look') || {}).textContent || '';
     const soft = (/html\.ytaf-subs-edge-soft-black \.ytp-caption-segment \{ text-shadow: ([^!]+) !important; \}/.exec(css) || [])[1] || '';
     const parts = shadows(soft.trim());
-    t('Outline: 8 shadows of 2.25 px, blurred 2.25 px, in #222222', parts.length === 8 &&
+    t('Outline (soft): 8 shadows of 2.25 px, blurred 2.25 px, in #222222', parts.length === 8 &&
       parts.includes('2.25px 2.25px 2.25px rgb(34, 34, 34)'), soft.slice(0, 80));
     t('...with Black as the outline colour by default', subsClasses(win) === 'ytaf-subs-edge-soft-black', subsClasses(win));
   }
@@ -163,13 +162,33 @@ run(async () => {
     if (!outline || !color) return;
     t('Outline Colour is greyed out while the outline is YouTube\'s', color.style.opacity === '0.5', color.style.opacity);
     outline.click();
+    t('Subtitle Outline on to Outline (soft)', outline.querySelector('.current-value').textContent === 'Outline (soft)' &&
+      subsClasses(win) === 'ytaf-subs-edge-soft-black', subsClasses(win));
     outline.click();
-    t('Subtitle Outline on to Outline (Sharp)', outline.querySelector('.current-value').textContent === 'Outline (Sharp)' &&
+    t('Subtitle Outline on to Outline (sharp)', outline.querySelector('.current-value').textContent === 'Outline (sharp)' &&
       subsClasses(win) === 'ytaf-subs-edge-sharp-black', subsClasses(win));
     t('...and Outline Colour is live', color.style.opacity === '1', color.style.opacity);
     color.click();
     t('Outline Colour has Black only', color.querySelector('.current-value').textContent === 'Black' &&
       subsClasses(win) === 'ytaf-subs-edge-sharp-black', subsClasses(win));
+    outline.click();
+    t('Subtitle Outline on to Outline (bold)', outline.querySelector('.current-value').textContent === 'Outline (bold)' &&
+      subsClasses(win) === 'ytaf-subs-edge-bold-black', subsClasses(win));
+    const line = addCaption(win);
+    const root = win.document.documentElement;
+    const smallWindow = root.classList.contains('ytaf-vp-720');
+    for (const [small, offset] of [[false, 2.75], [true, 1.83]]) {
+      root.classList.toggle('ytaf-vp-720', small);
+      const actual = shadows(lookOf(win, line).shadow);
+      const expected = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]
+        .map(([dx, dy]) => `${dx * offset}px ${dy * offset}px 0 rgba(0, 0, 0, 0.92)`);
+      t(`Outline (bold) at ${small ? '720p' : '1080p'}: 8 unblurred black shadows at 92% opacity`,
+        actual.length === expected.length && expected.every((part) => actual.includes(part)), actual.join(', '));
+    }
+    root.classList.toggle('ytaf-vp-720', smallWindow);
+    outline.click();
+    t('Subtitle Outline wraps from bold to YouTube\'s Default',
+      outline.querySelector('.current-value').textContent === 'YouTube\'s Default' && subsClasses(win) === '', subsClasses(win));
     const opacity = rowOf('Subtitle Opacity');
     t('Subtitle Opacity starts at 100% (20 levels)', !!opacity &&
       opacity.querySelector('.current-value').textContent === '100%');
@@ -178,7 +197,7 @@ run(async () => {
       opacity.click();
       const css = (win.document.getElementById('ytaf-subtitle-look') || {}).textContent || '';
       t('...on to 90%: the lines are dimmed', opacity.querySelector('.current-value').textContent === '90%' &&
-        subsClasses(win) === 'ytaf-subs-edge-sharp-black ytaf-subs-opacity-p90' &&
+        subsClasses(win) === 'ytaf-subs-opacity-p90' &&
         /html\.ytaf-subs-opacity-p90 \.ytp-caption-segment \{ opacity: 0\.9 !important; \}/.test(css), subsClasses(win));
     }
     t('...with no page error', errors.length === 0, errors[0]);
