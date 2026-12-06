@@ -121,12 +121,20 @@ const t = (name, ok, extra) => {
     await new Promise((r) => setTimeout(r, 50));
     const out = { classOff: !document.body.classList.contains('app-quality-root'),
       layers: pages.map((el) => getComputedStyle(el, '::before').backgroundColor) };
+    // Control: without the mark on <html> (the setting off), YouTube's layer
+    // is there, so the rule above is ours and keyed to the mark.
+    const root = document.documentElement;
+    const marked = root.classList.contains('ytaf-quality-stripped');
+    root.classList.remove('ytaf-quality-stripped');
+    out.unmarked = pages.map((el) => getComputedStyle(el, '::before').backgroundColor);
+    if (marked) root.classList.add('ytaf-quality-stripped');
     pages.forEach((el) => el.remove());
     yt.remove();
     return out;
   });
   t(n('Remove Black Text Boxes: no black layer over the background of a playlist page'),
-    layer.classOff && layer.layers.every((c) => c === 'rgba(0, 0, 0, 0)'), JSON.stringify(layer));
+    layer.classOff && layer.layers.every((c) => c === 'rgba(0, 0, 0, 0)') &&
+    layer.unmarked.every((c) => c === 'rgb(3, 3, 3)'), JSON.stringify(layer));
 
   // The settings panel: opened with the green key, a trusted key press with
   // the remote's code (404), sent as the browser's own input.
