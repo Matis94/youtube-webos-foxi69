@@ -248,7 +248,7 @@ and search alone.
 | Remember Playback Speed | Off |
 | Auto-Translate Subtitles (pick a language) | Off |
 | Subtitles When a Video Starts (YouTube's Choice, Off, Translated: only the Auto-Translate Subtitles language) | YouTube's Choice |
-| Video Zoom (Fit, Fill: crops the picture to fill the screen, for a 4:3 video or another shape than the screen; black bars that are part of the video stay; not on Shorts) | Fit |
+| Video Zoom (Fit, Fill: crops the picture to fill the screen, for a 4:3 video or another shape than the screen; black bars that are part of the video stay; not on Shorts; tested on webOS 26, an older TV may keep the bars) | Fit |
 | Subtitle Position (Default, Higher, Highest) | Default |
 | Subtitle Delay (0.25 to 2 s earlier or later) | Off |
 | Prefer Original Audio over Dubbed | Off |
