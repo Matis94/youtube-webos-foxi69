@@ -215,9 +215,10 @@ run(async () => {
     .find(rule => rule.startsWith(`${selector} { text-shadow: `))?.split('text-shadow: ')[1].split(' !important')[0];
   const sortedShadows = value => value?.split(/, (?![^()]*\))/).sort().join('|');
   const boldSelector = 'html.ytaf-subs-edge-bold .ytp-caption-segment';
+  const mathShadow = 'max(2px, 0.0625em) calc(-1 * max(2px, 0.0625em)) 0 #000';
   {
     const { win, errors } = boot({ subtitleOutline: 'bold' }, (window) => {
-      window.CSS = { supports: (property) => property === 'text-shadow' };
+      window.CSS = { supports: (property, value) => property === 'text-shadow' && value === mathShadow };
     });
     const css = win.document.getElementById('ytaf-subtitle-look').textContent;
     const actual = sortedShadows(cssShadows(css, boldSelector));
@@ -227,7 +228,8 @@ run(async () => {
   }
   {
     const { win, errors } = boot({ subtitleOutline: 'bold' }, (window) => {
-      window.CSS = { supports: () => false };
+      // Older engines accept a plain text-shadow, but reject max() in it.
+      window.CSS = { supports: (property, value) => property === 'text-shadow' && value === '2px 2px 0 #000' };
     });
     const css = win.document.getElementById('ytaf-subtitle-look').textContent;
     const proportional = sortedShadows(cssShadows(css, boldSelector));

@@ -155,6 +155,30 @@ const t = (name, ok, extra) => {
   t(n('a Request object goes through the hook to the network'), other === 'reached 204' &&
     requested.some((u) => /probe=1/.test(u)), other);
 
+  // Chromium applies the selector specificity that decides which fill wins.
+  const previewFill = await page.evaluate(() => {
+    const root = document.documentElement;
+    const classes = ['oled-theme-active', 'ytaf-pfix-clear'];
+    const added = classes.filter((cls) => !root.classList.contains(cls));
+    root.classList.add(...added);
+    const thumbnail = document.createElement('ytlr-thumbnail-details');
+    thumbnail.style.backgroundImage = 'url(thumbnail.png)';
+    document.querySelector('ytlr-app').appendChild(thumbnail);
+    const background = () => getComputedStyle(thumbnail).backgroundColor;
+    const before = background();
+    thumbnail.classList.add('ytaf-pfix-cleared');
+    const during = background();
+    thumbnail.classList.remove('ytaf-pfix-cleared');
+    const after = background();
+    thumbnail.remove();
+    root.classList.remove(...added);
+    return { before, during, after };
+  });
+  t(n('OLED-Care clears the fill for a preview and restores it afterwards'),
+    previewFill.before === 'rgb(0, 0, 0)' &&
+    previewFill.during === 'rgba(0, 0, 0, 0)' &&
+    previewFill.after === 'rgb(0, 0, 0)', JSON.stringify(previewFill));
+
   t(n('no page error after all of it'), errors.length === 0, errors.slice(0, 3).join(' || '));
   const outside = requested.filter((u) => !/^https:\/\/www\.youtube\.com\//.test(u));
   console.log(`[info] requests answered here: ${requested.length} (${outside.length} to other hosts)`);

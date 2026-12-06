@@ -3148,7 +3148,7 @@ function oledGradientCss() {
     '.Vdm04.jxtlY:before',
     '.IF1t9e',
     // Any page with a thumbnail URL. Placeholders and loading skeletons keep their grey.
-    'ytlr-thumbnail-details[style*="url("]'
+    'ytlr-thumbnail-details[style*="url("]:not(.ytaf-pfix-cleared)'
   ];
   rules.push(`${underOledCare(fills)} { background-color: #000 !important; }`);
   return rules.join('\n');
