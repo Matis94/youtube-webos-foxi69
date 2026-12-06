@@ -51,6 +51,8 @@ const sameLook = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const { t, run } = createReporter();
 
 run(async () => {
+  // The player's own text shadow on a caption line, as the engine computes it.
+  let playerShadow;
   // ---- All YouTube's: nothing added ----
   {
     const { win, errors } = boot({});
@@ -59,6 +61,7 @@ run(async () => {
       !win.document.getElementById('ytaf-subtitle-look'), subsClasses(win));
     const line = addCaption(win);
     const look = lookOf(win, line);
+    playerShadow = look.shadow;
     t('...a caption line keeps the player\'s own look', look.color === 'rgb(255, 255, 255)' &&
       look.background === 'rgba(8, 8, 8, 0.75)' && look.opacity === '1', JSON.stringify(look));
     t('...with no page error', errors.length === 0, errors[0]);
@@ -100,9 +103,8 @@ run(async () => {
       cycleTo('Subtitle Opacity', '100%');
     await wait(50);
     const after = lookOf(win, line);
-    t('...back to YouTube\'s Default in the panel: the player\'s look again', back && sameLook(
-      { color: after.color, background: after.background, opacity: after.opacity }, theirs) &&
-      shadows(after.shadow).length < 2, JSON.stringify(after));
+    t('...back to YouTube\'s Default in the panel: the player\'s look again', back &&
+      sameLook(after, { ...theirs, shadow: playerShadow }), JSON.stringify(after));
     t('...with no page error', errors.length === 0, errors[0]);
   }
 
@@ -186,6 +188,13 @@ run(async () => {
       t('...on to 90%: the lines are dimmed', opacity.querySelector('.current-value').textContent === '90%' &&
         subsClasses(win) === 'ytaf-subs-opacity-p90' &&
         /html\.ytaf-subs-opacity-p90 \.ytp-caption-segment \{ opacity: 0\.9 !important; \}/.test(css), subsClasses(win));
+      for (let i = 0; i < 17; i++) opacity.click();
+      t('...down to 5%, the last level', opacity.querySelector('.current-value').textContent === '5%' &&
+        subsClasses(win) === 'ytaf-subs-opacity-p5' &&
+        /html\.ytaf-subs-opacity-p5 \.ytp-caption-segment \{ opacity: 0\.05 !important; \}/.test(css), subsClasses(win));
+      opacity.click();
+      t('...and wraps to 100%, with no opacity class', opacity.querySelector('.current-value').textContent === '100%' &&
+        subsClasses(win) === '', subsClasses(win));
     }
     t('...with no page error', errors.length === 0, errors[0]);
   }

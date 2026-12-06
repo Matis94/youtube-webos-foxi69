@@ -3079,7 +3079,7 @@ function oledGradientCss() {
     ],
     [['.YHA8m', '.hsdF6b', '.RYo6Fb .hsdF6b'], [linear('to left', transparentToBlack)]],
     [['.IVkfVe'], [linear('to bottom', [['', '#212121'], ['', '#000']])], false],
-    [['.Cy4KMb'], [linear('to right', [['', 'transparent'], ['', '#000'], ['', 'transparent']])]],
+    [['.Cy4KMb'], [linear('to right', [['', 'transparent'], ['50%', '#000'], ['', 'transparent']])]],
     [
       ['.mEwOgb .YagQS.G9vpyc .iBziif', '.mEwOgb .uhVihf .k9yTyc'],
       [
