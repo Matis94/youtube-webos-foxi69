@@ -47,6 +47,20 @@ ytlr-tile-renderer[style*='width: 12.75rem; height: 21.25rem;']
 	top: 12rem !important;
 }
 
+/*
+ * Stats for nerds: a see-through dark grey, rounded panel with some room
+ * around the text, in the look of YouTube's own chips, instead of a square
+ * near-black box with the text on its edges (NicholasBly discussion 220).
+ * OLED-Care keeps it black.
+ */
+html:not(.oled-theme-active) .html5-video-player .html5-video-info-panel {
+  background-color: rgba(40, 40, 40, 0.8);
+}
+.html5-video-player .html5-video-info-panel {
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
 /**
  * Dirty hack to fix offset <video> on shorts on older webOS versions.
  * This shouldn't work but it does 😵‍💫.
