@@ -101,6 +101,41 @@ const t = (name, ok, extra) => {
   });
   t(n('the stylesheet is parsed by the engine'), css.found && css.rules > 50, JSON.stringify(css));
 
+  // Remove Black Text Boxes (on by default) takes YouTube's memory saving
+  // class off <body>; the full-screen near-black layer YouTube draws over a
+  // page's background (a playlist page's thumbnail) must stay off, as under
+  // the class. YouTube's own rules are added after the bundle's stylesheet,
+  // as they load on the TV, and the engine computes the layer.
+  const layer = await page.evaluate(async () => {
+    const yt = document.createElement('style');
+    yt.textContent = '.Vdm04.YW4uOd::before, .Vdm04.K0BWPd::before { background: rgb(3, 3, 3); position: absolute; content: ""; display: inline-block; height: 100%; width: 100%; }' +
+      '.app-quality-root .Vdm04.YW4uOd::before, .app-quality-root .Vdm04.K0BWPd::before { background: none; }';
+    document.head.appendChild(yt);
+    const pages = ['YW4uOd', 'K0BWPd'].map((c) => {
+      const el = document.createElement('ytlr-surface-page');
+      el.className = c + ' Vdm04';
+      document.body.appendChild(el);
+      return el;
+    });
+    document.body.classList.add('app-quality-root');
+    await new Promise((r) => setTimeout(r, 50));
+    const out = { classOff: !document.body.classList.contains('app-quality-root'),
+      layers: pages.map((el) => getComputedStyle(el, '::before').backgroundColor) };
+    // Control: without the mark on <html> (the setting off), YouTube's layer
+    // is there, so the rule above is ours and keyed to the mark.
+    const root = document.documentElement;
+    const marked = root.classList.contains('ytaf-quality-stripped');
+    root.classList.remove('ytaf-quality-stripped');
+    out.unmarked = pages.map((el) => getComputedStyle(el, '::before').backgroundColor);
+    if (marked) root.classList.add('ytaf-quality-stripped');
+    pages.forEach((el) => { el.remove(); });
+    yt.remove();
+    return out;
+  });
+  t(n('Remove Black Text Boxes: no black layer over the background of a playlist page'),
+    layer.classOff && layer.layers.every((c) => c === 'rgba(0, 0, 0, 0)') &&
+    layer.unmarked.every((c) => c === 'rgb(3, 3, 3)'), JSON.stringify(layer));
+
   // The settings panel: opened with the green key, a trusted key press with
   // the remote's code (404), sent as the browser's own input.
   const cdp = await context.newCDPSession(page);
