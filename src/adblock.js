@@ -1916,6 +1916,8 @@ function dropFormats(formats, shouldDrop, fits) {
 // TV's blockAdoption as it is (a snapshot of 2026-11-14: Orb returns
 // blockAdoption unless the open is the timer's and the flag is set), so the
 // timer opens the video by loading it again, which Force Max Quality forces.
+// Not with Open Playing Previews Without Reloading on: blockAdoption is
+// cleared then, and the preview is carried on all the same.
 // On a webOS 26 TV (2026-12-06) 4 of 5 opens without the flag loaded the
 // video again and played 2160p within 13 s; 2 of 2 with it carried the
 // preview on at its 1080p or 1440p.
