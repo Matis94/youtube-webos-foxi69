@@ -319,11 +319,6 @@ export const subtitleOutlineModes = {
   bold: 'Outline (bold)'
 };
 
-/** Subtitle Outline Colour (subtitle-look.js). */
-export const subtitleOutlineColorModes = {
-  black: 'Black'
-};
-
 /** Subtitle Background (subtitle-look.js). */
 export const subtitleBackgroundModes = {
   default: "YouTube's Default",
@@ -472,7 +467,6 @@ const configOptions = new Map([
   // subtitle-look.js: colour, outline and background of the subtitles.
   ['subtitleTextColor', { default: 'default', desc: 'Subtitle Text Colour' }],
   ['subtitleOutline', { default: 'default', desc: 'Subtitle Outline' }],
-  ['subtitleOutlineColor', { default: 'black', desc: 'Subtitle Outline Colour' }],
   ['subtitleBackground', { default: 'default', desc: 'Subtitle Background' }],
   ['subtitleOpacity', { default: 'default', desc: 'Subtitle Opacity' }],
   // caption-style.js: YouTube's own caption style record, kept. Not shown in the panel.

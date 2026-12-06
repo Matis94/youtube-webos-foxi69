@@ -1,4 +1,4 @@
-import { aiVideoModes, subtitlesAtStartModes, logoStyles, timeRemainingModes, thumbnailQualityModes, videoCodecModes, uiThemes, clockModes, startPageModes, minVideoLengthModes, seekStepModes, maxVideoAgeModes, searchUploadDateModes, dearrowTitleFormats, dearrowThumbnailFallbacks, forceQualityModes, subtitlePositionModes, subtitleDelayModes, subtitleTextColorModes, subtitleOutlineModes, subtitleOutlineColorModes, subtitleBackgroundModes, subtitleOpacityModes, sbMinSegmentLengthModes, searchDurationModes, searchTypeModes, searchFeatureModes } from './config.js';
+import { aiVideoModes, subtitlesAtStartModes, logoStyles, timeRemainingModes, thumbnailQualityModes, videoCodecModes, uiThemes, clockModes, startPageModes, minVideoLengthModes, seekStepModes, maxVideoAgeModes, searchUploadDateModes, dearrowTitleFormats, dearrowThumbnailFallbacks, forceQualityModes, subtitlePositionModes, subtitleDelayModes, subtitleTextColorModes, subtitleOutlineModes, subtitleBackgroundModes, subtitleOpacityModes, sbMinSegmentLengthModes, searchDurationModes, searchTypeModes, searchFeatureModes } from './config.js';
 import { configAddChangeListener, configRead, configWrite, configGetDesc, segmentTypes, configGetDefault, shortcutActions, sbModes, sbModesHighlight, videoPreviewModes, videoQualityDisplayModes, configGetProfileStatus, configResetCounters } from './config.js';
 import './ui.css';
 import './auto-login.js';
@@ -1115,16 +1115,9 @@ function createOptionsPanel() {
   const updateRememberSpeedRow = () => setState(elRememberSpeed, configRead('enablePlaybackSpeed') !== false);
   configAddChangeListener('enablePlaybackSpeed', updateRememberSpeedRow);
   updateRememberSpeedRow();
-  // Subtitle Outline Colour acts only with an outline picked.
-  const elSubtitleOutlineColor = createAlignedCycleControl('subtitleOutlineColor', subtitleOutlineColorModes);
-  const updateOutlineColorRow = () => {
-    const on = configRead('subtitleOutline') !== 'default';
-    elSubtitleOutlineColor.style.opacity = on ? '1' : '0.5';
-  };
-  configAddChangeListener('subtitleOutline', updateOutlineColorRow);
-  updateOutlineColorRow();
   // --- Page 2: Player ---
-  makePage(1).appendChild(createSection('Video Player',
+  const pagePlayer = makePage(1);
+  pagePlayer.appendChild(createSection('Video Player',
   [createAlignedCycleControl('forceQuality', forceQualityModes),
   createElement('div', { text: 'Up to: the best quality up to that size; applies at once (raised while paused: when it plays on)', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
   createConfigCheckbox('removeUpscaledFormats'),
@@ -1138,16 +1131,9 @@ function createOptionsPanel() {
   createAlignedCycleControl('subtitlesAtStart', subtitlesAtStartModes),
   createElement('div', { text: 'Off: no subtitles until you turn them on. Translated: only the Auto-Translate Subtitles language above', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
   createAlignedCycleControl('subtitlePosition', subtitlePositionModes),
-  createElement('div', { text: 'Lifts the subtitles, for a TV or soundbar that covers the bottom of the picture. Their font, size and colours are in YouTube\'s own settings, and are kept now', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
+  createElement('div', { text: 'Lifts the subtitles, for a TV or soundbar that covers the bottom of the picture', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
   createAlignedCycleControl('subtitleDelay', subtitleDelayModes),
   createElement('div', { text: 'For subtitles out of step with the sound. Applies to the next subtitles loaded: turn them off and on again', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
-  createAlignedCycleControl('subtitleTextColor', subtitleTextColorModes),
-  createAlignedCycleControl('subtitleOutline', subtitleOutlineModes),
-  elSubtitleOutlineColor,
-  createElement('div', { text: 'Soft adds a blurred edge, sharp gives a crisp edge, and bold gives a thicker edge that scales with the subtitle size. The font and size follow YouTube\'s settings', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
-  createAlignedCycleControl('subtitleBackground', subtitleBackgroundModes),
-  createAlignedCycleControl('subtitleOpacity', subtitleOpacityModes),
-  createElement('div', { text: 'Dims the subtitles: lower is fainter, easier on the eyes in the dark', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
   createConfigCheckbox('forceOriginalAudio'),
   createConfigCheckbox('audioOnlyStream'),
   createElement('div', { text: 'With the Audio-Only Mode action: only the sound is downloaded and played, not the hidden picture. The video loads again where it is when the mode goes on or off. Only at 1x: at another speed the picture is only hidden', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
@@ -1159,6 +1145,14 @@ function createOptionsPanel() {
   createConfigCheckbox('enableScrollSeek'),
   createAlignedCycleControl('seekStep', seekStepModes),
   createConfigCheckbox('enableReturnYouTubeDislike')]));
+  pagePlayer.appendChild(createSection('Subtitle Look', [
+    createAlignedCycleControl('subtitleTextColor', subtitleTextColorModes),
+    createAlignedCycleControl('subtitleOutline', subtitleOutlineModes),
+    createAlignedCycleControl('subtitleBackground', subtitleBackgroundModes),
+    createElement('div', { text: "Custom text colours and backgrounds override YouTube's choices. Pick YouTube's Default to use its subtitle settings again", style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
+    createAlignedCycleControl('subtitleOpacity', subtitleOpacityModes),
+    createElement('div', { text: 'Dims the subtitles: lower is fainter, easier on the eyes in the dark', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } })
+  ]));
   // The logo in the header also cycles the theme, but a remote cannot focus
   // it, so the setting needs a row of its own to be reachable on a TV.
   // Keep the Clock On During Playback and Show Watch Time mean nothing with the clock off.

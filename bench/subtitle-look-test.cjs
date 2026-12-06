@@ -1,5 +1,5 @@
 /**
- * subtitle-look.js: subtitle text colour, outlines, outline colour, background
+ * subtitle-look.js: subtitle text colour, outlines, background
  * and opacity, as classes on <html> read by one stylesheet.
  *
  * Usage: node bench/subtitle-look-test.cjs [dist/webOSUserScripts/userScript.js] [legacy|modern]
@@ -106,14 +106,14 @@ run(async () => {
     t('...with no page error', errors.length === 0, errors[0]);
   }
 
-  // ---- Light Grey text, Outline (sharp) in Black, no background ----
+  // ---- Light Grey text, Outline (sharp), no background ----
   {
     const { win, errors } = boot({
-      subtitleTextColor: 'lightGrey', subtitleOutline: 'sharp', subtitleOutlineColor: 'black', subtitleBackground: 'none'
+      subtitleTextColor: 'lightGrey', subtitleOutline: 'sharp', subtitleBackground: 'none'
     });
     await wait(50);
     t('the settings put their classes on <html>',
-      subsClasses(win) === 'ytaf-subs-bg-none ytaf-subs-color-lightGrey ytaf-subs-edge-sharp-black', subsClasses(win));
+      subsClasses(win) === 'ytaf-subs-bg-none ytaf-subs-color-lightGrey ytaf-subs-edge-sharp', subsClasses(win));
     const style = win.document.getElementById('ytaf-subtitle-look');
     t('...and the stylesheet is in the page', !!style);
     const css = style ? style.textContent : '';
@@ -123,7 +123,7 @@ run(async () => {
       /ytaf-subs-color-red \.ytp-caption-segment \{ color: #ff5050/.test(css) &&
       /ytaf-subs-color-lightRed \.ytp-caption-segment \{ color: #ff6b6b/.test(css) &&
       (css.match(/ytaf-subs-color-/g) || []).length === 8);
-    const sharp = (/html\.ytaf-subs-edge-sharp-black \.ytp-caption-segment \{ text-shadow: ([^!]+) !important; \}/.exec(css) || [])[1] || '';
+    const sharp = (/html\.ytaf-subs-edge-sharp \.ytp-caption-segment \{ text-shadow: ([^!]+) !important; \}/.exec(css) || [])[1] || '';
     const parts = shadows(sharp.trim());
     t('Outline (sharp): a 2 px disk of whole-pixel copies (24), no blur', parts.length === 24 &&
       parts.every((p) => / 0 rgba?\(/.test(p)), String(parts.length));
@@ -135,16 +135,15 @@ run(async () => {
     t('...with no page error', errors.length === 0, errors[0]);
   }
 
-  // ---- Outline (soft): a blurred ring, Black is #222222 ----
+  // ---- Outline (soft): a blurred ring in #222222 ----
   {
     const { win } = boot({ subtitleOutline: 'soft' });
     await wait(50);
     const css = (win.document.getElementById('ytaf-subtitle-look') || {}).textContent || '';
-    const soft = (/html\.ytaf-subs-edge-soft-black \.ytp-caption-segment \{ text-shadow: ([^!]+) !important; \}/.exec(css) || [])[1] || '';
+    const soft = (/html\.ytaf-subs-edge-soft \.ytp-caption-segment \{ text-shadow: ([^!]+) !important; \}/.exec(css) || [])[1] || '';
     const parts = shadows(soft.trim());
     t('Outline (soft): 8 shadows of 2.25 px, blurred 2.25 px, in #222222', parts.length === 8 &&
       parts.includes('2.25px 2.25px 2.25px rgb(34, 34, 34)'), soft.slice(0, 80));
-    t('...with Black as the outline colour by default', subsClasses(win) === 'ytaf-subs-edge-soft-black', subsClasses(win));
   }
 
   // ---- Changed in the panel ----
@@ -157,24 +156,23 @@ run(async () => {
     const rowOf = (label) => [...panel.querySelectorAll('.shortcut-control-row')]
       .find((r) => (r.querySelector('.shortcut-label') || {}).textContent.trim() === label);
     const outline = rowOf('Subtitle Outline');
-    const color = rowOf('Subtitle Outline Colour');
-    t('the panel has the four subtitle look rows', !!rowOf('Subtitle Text Colour') && !!outline && !!color &&
-      !!rowOf('Subtitle Background'));
-    if (!outline || !color) return;
-    t('Outline Colour is greyed out while the outline is YouTube\'s', color.style.opacity === '0.5', color.style.opacity);
+    const section = outline?.closest('.ytaf-settings-section');
+    const labels = section ? [...section.querySelectorAll('.shortcut-label')].map((label) => label.textContent.trim()) : [];
+    t('Player has a Subtitle Look section with four controls',
+      section?.querySelector('.section-title').textContent === 'Subtitle Look' &&
+      labels.join('|') === 'Subtitle Text Colour|Subtitle Outline|Subtitle Background|Subtitle Opacity',
+      labels.join('|'));
+    t('Player omits the single-value Subtitle Outline Colour row', !rowOf('Subtitle Outline Colour'));
+    if (!outline) return;
     outline.click();
     t('Subtitle Outline on to Outline (soft)', outline.querySelector('.current-value').textContent === 'Outline (soft)' &&
-      subsClasses(win) === 'ytaf-subs-edge-soft-black', subsClasses(win));
+      subsClasses(win) === 'ytaf-subs-edge-soft', subsClasses(win));
     outline.click();
     t('Subtitle Outline on to Outline (sharp)', outline.querySelector('.current-value').textContent === 'Outline (sharp)' &&
-      subsClasses(win) === 'ytaf-subs-edge-sharp-black', subsClasses(win));
-    t('...and Outline Colour is live', color.style.opacity === '1', color.style.opacity);
-    color.click();
-    t('Outline Colour has Black only', color.querySelector('.current-value').textContent === 'Black' &&
-      subsClasses(win) === 'ytaf-subs-edge-sharp-black', subsClasses(win));
+      subsClasses(win) === 'ytaf-subs-edge-sharp', subsClasses(win));
     outline.click();
     t('Subtitle Outline on to Outline (bold)', outline.querySelector('.current-value').textContent === 'Outline (bold)' &&
-      subsClasses(win) === 'ytaf-subs-edge-bold-black', subsClasses(win));
+      subsClasses(win) === 'ytaf-subs-edge-bold', subsClasses(win));
     outline.click();
     t('Subtitle Outline wraps from bold to YouTube\'s Default',
       outline.querySelector('.current-value').textContent === 'YouTube\'s Default' && subsClasses(win) === '', subsClasses(win));
@@ -192,7 +190,22 @@ run(async () => {
     t('...with no page error', errors.length === 0, errors[0]);
   }
 
-  // ---- Bold uses the font size and enforces a 2 px minimum ----
+  // ---- The sharp outline rescales when the viewport height changes ----
+  {
+    const { win } = boot({ subtitleOutline: 'sharp' });
+    const line = addCaption(win);
+    const resizeTo = (height) => {
+      Object.defineProperty(win, 'innerHeight', { configurable: true, value: height });
+      win.dispatchEvent(new win.Event('resize'));
+      return shadows(lookOf(win, line).shadow).length;
+    };
+    const fullSize = resizeTo(1080);
+    const smallSize = resizeTo(720);
+    t('sharp follows viewport changes in both directions', fullSize === 24 && smallSize === 12 &&
+      resizeTo(1080) === 24, String(fullSize) + ' -> ' + smallSize);
+  }
+
+  // ---- Bold uses a 2 px floor where CSS max() is available ----
   const expectedShadows = (negative, positive) => {
     const offsets = [negative, '0', positive];
     return offsets.flatMap(x => offsets.filter(y => x !== '0' || y !== '0')
@@ -201,7 +214,7 @@ run(async () => {
   const cssShadows = (css, selector) => css.split('\n')
     .find(rule => rule.startsWith(`${selector} { text-shadow: `))?.split('text-shadow: ')[1].split(' !important')[0];
   const sortedShadows = value => value?.split(/, (?![^()]*\))/).sort().join('|');
-  const boldSelector = 'html.ytaf-subs-edge-bold-black .ytp-caption-segment';
+  const boldSelector = 'html.ytaf-subs-edge-bold .ytp-caption-segment';
   {
     const { win, errors } = boot({ subtitleOutline: 'bold' }, (window) => {
       window.CSS = { supports: (property) => property === 'text-shadow' };
@@ -216,41 +229,19 @@ run(async () => {
     const { win, errors } = boot({ subtitleOutline: 'bold' }, (window) => {
       window.CSS = { supports: () => false };
     });
-    const { document } = win;
-    const css = document.getElementById('ytaf-subtitle-look').textContent;
+    const css = win.document.getElementById('ytaf-subtitle-look').textContent;
     const proportional = sortedShadows(cssShadows(css, boldSelector));
-    const minimum = sortedShadows(cssShadows(css, `${boldSelector}.ytaf-subs-bold-min`));
-    t('bold without CSS max(): uses eight font-relative shadows',
+    t('bold without CSS max(): all eight black 92% shadows use font-relative offsets',
       proportional === expectedShadows('-0.0625em', '0.0625em'), proportional);
-    t('...and eight 2 px shadows for small text', minimum === expectedShadows('-2px', '2px'), minimum);
-
-    const captions = document.createElement('div');
-    captions.className = 'ytp-caption-window-container';
-    const addLine = (size) => {
-      const line = document.createElement('span');
-      line.className = 'ytp-caption-segment';
-      line.style.fontSize = `${size}px`;
-      line.style.textShadow = 'none';
-      line.textContent = 'A caption line';
-      captions.appendChild(line);
-      return line;
-    };
-    const small = addLine(24);
-    const normal = addLine(44);
-    document.body.appendChild(captions);
-    await until(() => small.classList.contains('ytaf-subs-bold-min'));
-    t('...uses the 2 px floor for 24 px text and proportional sizing at 44 px',
-      small.classList.contains('ytaf-subs-bold-min') && !normal.classList.contains('ytaf-subs-bold-min'));
-    t('...overrides the player\'s inline shadow in both cases',
-      win.getComputedStyle(small).textShadow.includes('2px') && win.getComputedStyle(normal).textShadow.includes('0.0625em'));
-    small.style.fontSize = '72px';
-    normal.style.fontSize = '31px';
-    await until(() => normal.classList.contains('ytaf-subs-bold-min'));
-    t('...tracks changes to an existing caption line', !small.classList.contains('ytaf-subs-bold-min') &&
-      normal.classList.contains('ytaf-subs-bold-min'));
-    const exact = addLine(32);
+    const line = addCaption(win);
+    line.style.fontSize = '24px';
     await wait(50);
-    t('...new lines at 32 px use the proportional rule', !exact.classList.contains('ytaf-subs-bold-min'));
+    t('...overrides the player\'s inline shadow for text below 32 px',
+      sortedShadows(lookOf(win, line).shadow) === proportional, lookOf(win, line).shadow);
+    line.style.fontSize = '44px';
+    await wait(50);
+    t('...still uses font-relative offsets after the subtitle size changes',
+      sortedShadows(lookOf(win, line).shadow) === proportional, lookOf(win, line).shadow);
     t('...no page error without CSS max()', errors.length === 0, errors[0]);
   }
 });
