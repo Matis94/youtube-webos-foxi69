@@ -33,7 +33,8 @@ function boot(cfg) {
   });
   const has = () => win.document.body.classList.contains(CLS);
   // On <html> while the class is taken off: yt-fixes.css then keeps the
-  // playlist page's background visible (NicholasBly discussion 220).
+  // playlist page's background visible (NicholasBly discussion 220;
+  // chromium-smoke checks the computed layer).
   const marked = () => win.document.documentElement.classList.contains(STRIPPED);
   const openPanel = () => {
     trustedKey(win, GREEN);
@@ -61,9 +62,6 @@ run(async () => {
     await wait(20);
     t('on by default: the class is off <body> at start', !has());
     t('...and <html> is marked for the playlist background rule', marked());
-    const css = [...win.document.querySelectorAll('style')].map((s) => s.textContent).join('');
-    t('the rule taking the black layer off the playlist page is in the bundle',
-      /html\.ytaf-quality-stripped \.Vdm04\.YW4uOd::?before[^{]*\{\s*background:\s*none/.test(css));
     t('the page\'s own classes stay', win.document.body.classList.contains('WEB_PAGE_TYPE_BROWSE'));
 
     // YouTube writes body.className whole on navigation.
