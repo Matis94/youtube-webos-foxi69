@@ -95,3 +95,9 @@ html.ytaf-pfix-clear canvas.ytaf-pfix-cleared,
 html.ytaf-pfix-clear svg.ytaf-pfix-cleared {
   opacity: 0 !important;
 }
+
+/* Video Zoom, Fill (video-zoom.js): the picture crops to fill the screen.
+   Not on Shorts, whose upright picture it would blow up. */
+html.ytaf-video-fill body:not(.WEB_PAGE_TYPE_SHORTS) .html5-video-player video.html5-main-video {
+  object-fit: cover !important;
+}

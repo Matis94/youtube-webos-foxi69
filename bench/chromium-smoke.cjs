@@ -101,6 +101,29 @@ const t = (name, ok, extra) => {
   });
   t(n('the stylesheet is parsed by the engine'), css.found && css.rules > 50, JSON.stringify(css));
 
+  // Video Zoom, Fill (video-zoom.js marks <html>): the engine gives the
+  // player's video object-fit: cover, except on Shorts.
+  const zoom = await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.className = 'html5-video-player';
+    const v = document.createElement('video');
+    v.className = 'video-stream html5-main-video';
+    box.appendChild(v);
+    document.body.appendChild(box);
+    const fit = getComputedStyle(v).objectFit;
+    document.documentElement.classList.add('ytaf-video-fill');
+    const fill = getComputedStyle(v).objectFit;
+    const page = document.body.className;
+    document.body.className = 'WEB_PAGE_TYPE_SHORTS';
+    const shorts = getComputedStyle(v).objectFit;
+    document.body.className = page;
+    document.documentElement.classList.remove('ytaf-video-fill');
+    box.remove();
+    return { fit, fill, shorts };
+  });
+  t(n('Video Zoom: Fill crops the video, not on Shorts'),
+    zoom.fit !== 'cover' && zoom.fill === 'cover' && zoom.shorts !== 'cover', JSON.stringify(zoom));
+
   // The settings panel: opened with the green key, a trusted key press with
   // the remote's code (404), sent as the browser's own input.
   const cdp = await context.newCDPSession(page);

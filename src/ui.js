@@ -1,4 +1,4 @@
-import { aiVideoModes, subtitlesAtStartModes, logoStyles, timeRemainingModes, thumbnailQualityModes, videoCodecModes, uiThemes, clockModes, startPageModes, minVideoLengthModes, seekStepModes, maxVideoAgeModes, searchUploadDateModes, dearrowTitleFormats, dearrowThumbnailFallbacks, forceQualityModes, subtitlePositionModes, subtitleDelayModes, sbMinSegmentLengthModes, searchDurationModes, searchTypeModes, searchFeatureModes } from './config.js';
+import { aiVideoModes, subtitlesAtStartModes, logoStyles, timeRemainingModes, thumbnailQualityModes, videoCodecModes, uiThemes, clockModes, startPageModes, minVideoLengthModes, seekStepModes, maxVideoAgeModes, searchUploadDateModes, dearrowTitleFormats, dearrowThumbnailFallbacks, forceQualityModes, subtitlePositionModes, videoZoomModes, subtitleDelayModes, sbMinSegmentLengthModes, searchDurationModes, searchTypeModes, searchFeatureModes } from './config.js';
 import { configAddChangeListener, configRead, configWrite, configGetDesc, segmentTypes, configGetDefault, shortcutActions, sbModes, sbModesHighlight, videoPreviewModes, videoQualityDisplayModes, configGetProfileStatus, configResetCounters } from './config.js';
 import './ui.css';
 import './auto-login.js';
@@ -184,6 +184,7 @@ const ACTION_SCOPES = {
     sb_skip_prev: 'VIDEO',
     sb_manual_skip: 'VIDEO',
     audio_only: 'VIDEO',
+    video_zoom: 'VIDEO',
     repeat_video: 'VIDEO',
     jump_to_live: 'VIDEO',
     speed_up: 'VIDEO',
@@ -1126,6 +1127,8 @@ function createOptionsPanel() {
   createConfigCheckbox('enablePlaybackSpeed'),
   elRememberSpeed,
   createVideoCodecControl(),
+  createAlignedCycleControl('videoZoom', videoZoomModes),
+  createElement('div', { text: 'Fill crops the picture to fill the screen, for a 4:3 video or another shape than the screen. Black bars that are part of the video itself stay. Not on Shorts. Also a shortcut action', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
   createAlignedCycleControl('subtitleTranslateLang', subtitleTranslateLanguages),
   createAlignedCycleControl('subtitlesAtStart', subtitlesAtStartModes),
   createElement('div', { text: 'Off: no subtitles until you turn them on. Translated: only the Auto-Translate Subtitles language above', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
@@ -2621,6 +2624,12 @@ function handleShortcutAction(action) {
     case 'audio_only':
         toggleAudioOnly();
         break;
+    case 'video_zoom': {
+        const fill = configRead('videoZoom') !== 'fill';
+        configWrite('videoZoom', fill ? 'fill' : 'fit');
+        showNotification('Video Zoom: ' + (fill ? 'Fill' : 'Fit'));
+        break;
+    }
     case 'sb_manual_skip':
         try {
           if (window.sponsorblock) {

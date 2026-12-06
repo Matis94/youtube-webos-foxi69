@@ -179,7 +179,7 @@ Every coloured button and number key can be set to any of these actions on the *
   SponsorBlock Segment, **Never Skip on This Channel** (the channel playing goes on the list, or off it)
 - **Panels:** Toggle Subtitles, Toggle Comments, Toggle Description, Save / Watch Later, **Like Video** (the
   thumbs-up under the player; pressed again, the like is taken back)
-- **Screen:** Toggle OLED Black Overlay, **Toggle Audio-Only Mode** (hides the picture and keeps the sound; ends
+- **Screen:** Toggle OLED Black Overlay, **Video Zoom (Fit / Fill)** (switches the Video Zoom setting), **Toggle Audio-Only Mode** (hides the picture and keeps the sound; ends
   when you leave the video), **Sleep Timer** (each press steps 15/30/60/90/120 min, then off; pauses the video
   when it runs out)
 - **App:** Open/Close Settings, Refresh Page, Play Next in Queue, Clear Queue, **Open Long-Press Menu** (the
@@ -248,6 +248,7 @@ and search alone.
 | Remember Playback Speed | Off |
 | Auto-Translate Subtitles (pick a language) | Off |
 | Subtitles When a Video Starts (YouTube's Choice, Off, Translated: only the Auto-Translate Subtitles language) | YouTube's Choice |
+| Video Zoom (Fit, Fill: crops the picture to fill the screen, for a 4:3 video or another shape than the screen; black bars that are part of the video stay; not on Shorts) | Fit |
 | Subtitle Position (Default, Higher, Highest) | Default |
 | Subtitle Delay (0.25 to 2 s earlier or later) | Off |
 | Prefer Original Audio over Dubbed | Off |
