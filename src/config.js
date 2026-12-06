@@ -311,11 +311,12 @@ export const subtitleTextColorModes = {
   lightRed: 'Light Red'
 };
 
-/** Subtitle Outline (subtitle-look.js): Nuvio's two outlines. */
+/** Subtitle Outline (subtitle-look.js). */
 export const subtitleOutlineModes = {
   default: "YouTube's Default",
   soft: 'Outline',
-  sharp: 'Outline (Sharp)'
+  sharp: 'Outline (Sharp)',
+  bold: 'Outline (bold)'
 };
 
 /** Subtitle Outline Colour (subtitle-look.js). */

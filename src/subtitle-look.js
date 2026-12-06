@@ -14,6 +14,8 @@
  *   offset in the disk gets coverage r + 1 - distance, so the corners stay
  *   round. With Black it is pure #000000. On a 720p window both are 2/3 as
  *   thick.
+ *   Outline (bold) uses 8 black shadows at 92% opacity with no blur. Their
+ *   offset is one sixteenth of the text size, with a 2 px minimum.
  *
  * BACKGROUND
  *   None (no box behind the lines, nor behind the caption window), Black 50%,
@@ -49,9 +51,20 @@ export const BACKGROUNDS = {
 };
 
 const SEGMENT = '.ytp-caption-segment';
-const WINDOW = '.ytp-caption-window-container .caption-window';
+const CAPTION_AREA = '.ytp-caption-window-container';
+const WINDOW = `${CAPTION_AREA} .caption-window`;
 const STYLE_ID = 'ytaf-subtitle-look';
 const SCALE_720 = 2 / 3;
+const OUTLINE_STYLES = ['soft', 'sharp', 'bold'];
+const BOLD_MIN_CLASS = 'ytaf-subs-bold-min';
+const BOLD_MIN = 2;
+const BOLD_DIVISOR = 16;
+const BOLD_EM = `${1 / BOLD_DIVISOR}em`;
+const BOLD_OFFSET = `max(${BOLD_MIN}px, ${BOLD_EM})`;
+const BOLD_NEGATIVE_OFFSET = `calc(-1 * ${BOLD_OFFSET})`;
+const supportsBoldOffset = typeof window !== 'undefined' && window.CSS &&
+  typeof window.CSS.supports === 'function' &&
+  window.CSS.supports('text-shadow', `${BOLD_OFFSET} ${BOLD_NEGATIVE_OFFSET} 0 #000`);
 
 function rgba(hex, alpha) {
   const n = parseInt(hex.slice(1), 16);
@@ -92,6 +105,19 @@ export function softShadow(color, scale = 1) {
   return parts.join(', ');
 }
 
+function boldShadow(color, offset, negative = `-${offset}`) {
+  const ink = rgba(color, 0.92);
+  const offsets = [negative, '0', offset];
+  const parts = [];
+  for (const y of offsets) {
+    for (const x of offsets) {
+      if (x === '0' && y === '0') continue;
+      parts.push(`${x} ${y} 0 ${ink}`);
+    }
+  }
+  return parts.join(', ');
+}
+
 /** Subtitle Opacity: Nuvio's levels, 95% to 5% in 5% steps (100% adds nothing). */
 export const OPACITIES = {};
 for (let pct = 95; pct >= 5; pct -= 5) OPACITIES[`p${pct}`] = pct / 100;
@@ -116,6 +142,15 @@ export function subtitleLookCss() {
       lines.push(`html.ytaf-vp-720.${cls} ${SEGMENT} { text-shadow: ${shadow(color, SCALE_720)} !important; }`);
     }
   }
+  for (const [colorKey, color] of Object.entries(OUTLINE_COLORS)) {
+    const bold = `html.ytaf-subs-edge-bold-${colorKey} ${SEGMENT}`;
+    if (supportsBoldOffset) {
+      lines.push(`${bold} { text-shadow: ${boldShadow(color, BOLD_OFFSET, BOLD_NEGATIVE_OFFSET)} !important; }`);
+    } else {
+      lines.push(`${bold} { text-shadow: ${boldShadow(color, BOLD_EM)} !important; }`);
+      lines.push(`${bold}.${BOLD_MIN_CLASS} { text-shadow: ${boldShadow(color, `${BOLD_MIN}px`)} !important; }`);
+    }
+  }
   for (const [key, value] of Object.entries(BACKGROUNDS)) {
     lines.push(`html.ytaf-subs-bg-${key} ${SEGMENT} { background-color: ${value} !important; }`);
   }
@@ -131,7 +166,7 @@ export function subtitleLookClasses(settings, height) {
   const s = settings || {};
   const out = [];
   if (TEXT_COLORS[s.textColor]) out.push(`ytaf-subs-color-${s.textColor}`);
-  if (s.outline === 'soft' || s.outline === 'sharp') {
+  if (OUTLINE_STYLES.includes(s.outline)) {
     const colorKey = OUTLINE_COLORS[s.outlineColor] ? s.outlineColor : 'black';
     out.push(`ytaf-subs-edge-${s.outline}-${colorKey}`);
   }
@@ -145,7 +180,7 @@ export function subtitleLookClasses(settings, height) {
 export function allSubtitleLookClasses() {
   const out = ['ytaf-vp-720'];
   for (const key of Object.keys(TEXT_COLORS)) out.push(`ytaf-subs-color-${key}`);
-  for (const style of ['soft', 'sharp']) {
+  for (const style of OUTLINE_STYLES) {
     for (const colorKey of Object.keys(OUTLINE_COLORS)) out.push(`ytaf-subs-edge-${style}-${colorKey}`);
   }
   for (const key of Object.keys(BACKGROUNDS)) out.push(`ytaf-subs-bg-${key}`);
@@ -161,12 +196,70 @@ function injectStyle() {
   (document.head || document.documentElement).appendChild(style);
 }
 
+// Older browsers support em in text-shadow but lack max(). Mark segments
+// below the minimum when the player creates them or updates their font size.
+let boldObserver;
+
+function collectBoldSegments(node, segments) {
+  if (node.nodeType !== 1) return;
+  if (node.matches(SEGMENT)) segments.add(node);
+  for (const segment of node.querySelectorAll(SEGMENT)) segments.add(segment);
+}
+
+function updateBoldMinimum(segments) {
+  const measurements = [];
+  for (const segment of segments) {
+    if (!document.documentElement.contains(segment)) continue;
+    const size = parseFloat(window.getComputedStyle(segment).fontSize);
+    measurements.push([segment, size < BOLD_MIN * BOLD_DIVISOR]);
+  }
+  for (const [segment, belowMinimum] of measurements) {
+    segment.classList.toggle(BOLD_MIN_CLASS, belowMinimum);
+  }
+}
+
+function refreshBoldMinimum() {
+  updateBoldMinimum(document.querySelectorAll(SEGMENT));
+}
+
+function watchBoldMinimum(active) {
+  if (supportsBoldOffset || typeof MutationObserver !== 'function') return;
+  if (!active && boldObserver) {
+    boldObserver.disconnect();
+    boldObserver = undefined;
+    window.removeEventListener('resize', refreshBoldMinimum);
+    for (const segment of document.querySelectorAll(`${SEGMENT}.${BOLD_MIN_CLASS}`)) {
+      segment.classList.remove(BOLD_MIN_CLASS);
+    }
+  }
+  if (!active || boldObserver) return;
+
+  boldObserver = new MutationObserver((records) => {
+    const segments = new Set();
+    for (const record of records) {
+      if (record.type === 'attributes') {
+        const node = record.target;
+        if (node.matches(SEGMENT) || node.closest(CAPTION_AREA)) collectBoldSegments(node, segments);
+      } else {
+        for (const node of record.addedNodes) collectBoldSegments(node, segments);
+      }
+    }
+    updateBoldMinimum(segments);
+  });
+  boldObserver.observe(document.documentElement, {
+    subtree: true, childList: true, attributes: true, attributeFilter: ['style']
+  });
+  window.addEventListener('resize', refreshBoldMinimum);
+  refreshBoldMinimum();
+}
+
 function applySubtitleLook() {
   const root = document.documentElement;
   if (!root || !root.classList) return;
+  const outline = configRead('subtitleOutline');
   const wanted = subtitleLookClasses({
     textColor: configRead('subtitleTextColor'),
-    outline: configRead('subtitleOutline'),
+    outline,
     outlineColor: configRead('subtitleOutlineColor'),
     background: configRead('subtitleBackground'),
     opacity: configRead('subtitleOpacity')
@@ -177,6 +270,7 @@ function applySubtitleLook() {
     if (wanted.indexOf(cls) === -1) root.classList.remove(cls);
   }
   for (const cls of wanted) root.classList.add(cls);
+  watchBoldMinimum(outline === 'bold');
 }
 
 if (typeof window !== 'undefined') {

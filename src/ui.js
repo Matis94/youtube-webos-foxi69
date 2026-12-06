@@ -1144,7 +1144,7 @@ function createOptionsPanel() {
   createAlignedCycleControl('subtitleTextColor', subtitleTextColorModes),
   createAlignedCycleControl('subtitleOutline', subtitleOutlineModes),
   elSubtitleOutlineColor,
-  createElement('div', { text: 'Outline: a soft ring around the letters. Outline (Sharp): a crisp edge with no blur. Over the size and font set in YouTube\'s own settings', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
+  createElement('div', { text: 'Outline: a soft ring around the letters. Outline (Sharp): a crisp edge with no blur. Outline (bold): a thick edge that scales with the subtitle size', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
   createAlignedCycleControl('subtitleBackground', subtitleBackgroundModes),
   createAlignedCycleControl('subtitleOpacity', subtitleOpacityModes),
   createElement('div', { text: 'Dims the subtitles: lower is fainter, easier on the eyes in the dark', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),

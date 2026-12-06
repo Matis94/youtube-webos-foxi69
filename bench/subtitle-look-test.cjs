@@ -1,19 +1,19 @@
 /**
- * subtitle-look.js: subtitle text colour, Nuvio's two outlines (Outline and
- * Outline (Sharp)), outline colour and background, as classes on <html> read
- * by one stylesheet.
+ * subtitle-look.js: subtitle text colour, outlines, outline colour and
+ * background, as classes on <html> read by one stylesheet.
  *
  * Usage: node bench/subtitle-look-test.cjs [dist/webOSUserScripts/userScript.js] [legacy|modern]
  */
 const { createReporter, bootPage, trustedKey, wait, until, UA } = require('./harness.cjs');
 
-function boot(config) {
+function boot(config, beforeEval) {
   return bootPage({
     bodyClass: 'WEB_PAGE_TYPE_BROWSE',
     userAgent: UA.webos23,
     launchParams: '{}',
     raf: 'timer',
     config: Object.assign({ enableSponsorBlock: false, enableAutoLogin: false }, config),
+    beforeEval,
     consoleErrors: false,
     restoreRemove: false,
     fetch: () => Promise.reject(new Error('offline'))
@@ -112,6 +112,74 @@ run(async () => {
         subsClasses(win) === 'ytaf-subs-edge-sharp-black ytaf-subs-opacity-p90' &&
         /html\.ytaf-subs-opacity-p90 \.ytp-caption-segment \{ opacity: 0\.9 !important; \}/.test(css), subsClasses(win));
     }
+    outline.click();
+    t('Subtitle Outline on to Outline (bold)', outline.querySelector('.current-value').textContent === 'Outline (bold)' &&
+      subsClasses(win).includes('ytaf-subs-edge-bold-black') && !subsClasses(win).includes('ytaf-subs-edge-sharp-black'));
+    outline.click();
+    t('Subtitle Outline wraps from bold to YouTube\'s Default',
+      outline.querySelector('.current-value').textContent === 'YouTube\'s Default' && !subsClasses(win).includes('ytaf-subs-edge-'));
     t('...with no page error', errors.length === 0, errors[0]);
+  }
+
+  // ---- Bold uses the font size and enforces a 2 px minimum ----
+  const expectedShadows = (negative, positive) => {
+    const offsets = [negative, '0', positive];
+    return offsets.flatMap(x => offsets.filter(y => x !== '0' || y !== '0')
+      .map(y => `${x} ${y} 0 rgba(0, 0, 0, 0.92)`)).sort().join('|');
+  };
+  const cssShadows = (css, selector) => css.split('\n')
+    .find(rule => rule.startsWith(`${selector} { text-shadow: `))?.split('text-shadow: ')[1].split(' !important')[0];
+  const sortedShadows = value => value?.split(/, (?![^()]*\))/).sort().join('|');
+  const boldSelector = 'html.ytaf-subs-edge-bold-black .ytp-caption-segment';
+  {
+    const { win, errors } = boot({ subtitleOutline: 'bold' }, (window) => {
+      window.CSS = { supports: (property) => property === 'text-shadow' };
+    });
+    const css = win.document.getElementById('ytaf-subtitle-look').textContent;
+    const actual = sortedShadows(cssShadows(css, boldSelector));
+    t('bold with CSS max(): all eight black 92% shadows use max(2 px, font size / 16), without blur',
+      actual === expectedShadows('calc(-1 * max(2px, 0.0625em))', 'max(2px, 0.0625em)'), actual);
+    t('...no page error with CSS max()', errors.length === 0, errors[0]);
+  }
+  {
+    const { win, errors } = boot({ subtitleOutline: 'bold' }, (window) => {
+      window.CSS = { supports: () => false };
+    });
+    const { document } = win;
+    const css = document.getElementById('ytaf-subtitle-look').textContent;
+    const proportional = sortedShadows(cssShadows(css, boldSelector));
+    const minimum = sortedShadows(cssShadows(css, `${boldSelector}.ytaf-subs-bold-min`));
+    t('bold without CSS max(): uses eight font-relative shadows',
+      proportional === expectedShadows('-0.0625em', '0.0625em'), proportional);
+    t('...and eight 2 px shadows for small text', minimum === expectedShadows('-2px', '2px'), minimum);
+
+    const captions = document.createElement('div');
+    captions.className = 'ytp-caption-window-container';
+    const addLine = (size) => {
+      const line = document.createElement('span');
+      line.className = 'ytp-caption-segment';
+      line.style.fontSize = `${size}px`;
+      line.style.textShadow = 'none';
+      line.textContent = 'A caption line';
+      captions.appendChild(line);
+      return line;
+    };
+    const small = addLine(24);
+    const normal = addLine(44);
+    document.body.appendChild(captions);
+    await until(() => small.classList.contains('ytaf-subs-bold-min'));
+    t('...uses the 2 px floor for 24 px text and proportional sizing at 44 px',
+      small.classList.contains('ytaf-subs-bold-min') && !normal.classList.contains('ytaf-subs-bold-min'));
+    t('...overrides the player\'s inline shadow in both cases',
+      win.getComputedStyle(small).textShadow.includes('2px') && win.getComputedStyle(normal).textShadow.includes('0.0625em'));
+    small.style.fontSize = '72px';
+    normal.style.fontSize = '31px';
+    await until(() => normal.classList.contains('ytaf-subs-bold-min'));
+    t('...tracks changes to an existing caption line', !small.classList.contains('ytaf-subs-bold-min') &&
+      normal.classList.contains('ytaf-subs-bold-min'));
+    const exact = addLine(32);
+    await wait(50);
+    t('...new lines at 32 px use the proportional rule', !exact.classList.contains('ytaf-subs-bold-min'));
+    t('...no page error without CSS max()', errors.length === 0, errors[0]);
   }
 });
