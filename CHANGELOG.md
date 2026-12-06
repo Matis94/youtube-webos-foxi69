@@ -13,8 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## Changed
 
 + **Show Video Quality, Under Title**: the tag looks like YouTube's own badges (the 4K tag): a see-through grey background with white text and slightly rounded corners, instead of a white outline (NicholasBly discussion 220).
++ **Stats for nerds**: a see-through dark grey panel with rounded corners and room around the text, instead of a square near-black box with the text on its edges (NicholasBly discussion 220). With OLED-Care on it stays black, with the same corners and room.
 
 ## Fixed
+
++ **Force Max Quality, Max**: it now asks the player for the video's best level by its name (2160p, say), as Up to does, instead of YouTube's general "highest" level. On a webOS 26 OLED, Max stayed below the top quality while Up to 2160p reached it (NicholasBly discussion 220). The general level is still asked for while the player lists no levels yet.
 
 + **Playback Speed Control on webOS 4-6** (#97): a soft hiss with a light crackle under it, like an old vinyl record, was heard for the whole video at every speed but 1×. These TVs decode YouTube's AAC at 44.1 kHz, while the TV's sound runs at another rate (most likely 48 kHz). The speed's audio is played as pieces of about 0.1 s, and the browser converted each piece to that rate on its own, so every join between two pieces, ten a second, got a small step. The audio is now converted to the TV's rate in one stream before it is cut into pieces, and the pieces join sample for sample. Any TV whose sound runs at another rate than the video's audio gets the same fix. Reported by DreamcastGZ.
 + **webOS 26**: a TV upgraded to a newer webOS through LG's webOS Re:New (a 2023 or 2025 TV on webOS 26) is now taken as the webOS it runs, read from its firmware version (33.x webOS 25, 43.x webOS 26), not by the year it was made. An older TV upgraded to webOS 25 or 26 now gets the webOS 25+ fixes, such as Block webOS Cast Service. The README lists webOS 26, and the "permission denied" install error on webOS 26 (Device Manager 1.99.20 or newer fixes it).
