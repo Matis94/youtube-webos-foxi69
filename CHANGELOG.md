@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Changed
 
++ **Show Video Quality, Under Title**: the tag looks like YouTube's own badges (the 4K tag): a see-through grey background with white text and slightly rounded corners, instead of a white outline (NicholasBly discussion 220).
 + **Stats for nerds**: a see-through dark grey panel with rounded corners and room around the text, instead of a square near-black box with the text on its edges (NicholasBly discussion 220). With OLED-Care on it stays black, with the same corners and room.
 
 ## Fixed
