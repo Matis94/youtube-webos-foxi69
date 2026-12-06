@@ -128,7 +128,7 @@ const t = (name, ok, extra) => {
     root.classList.remove('ytaf-quality-stripped');
     out.unmarked = pages.map((el) => getComputedStyle(el, '::before').backgroundColor);
     if (marked) root.classList.add('ytaf-quality-stripped');
-    pages.forEach((el) => el.remove());
+    pages.forEach((el) => { el.remove(); });
     yt.remove();
     return out;
   });
