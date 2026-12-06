@@ -81,3 +81,15 @@ html.ytaf-pfix-clear canvas.ytaf-pfix-cleared,
 html.ytaf-pfix-clear svg.ytaf-pfix-cleared {
   opacity: 0 !important;
 }
+
+/*
+ * Remove Black Text Boxes (app-quality-fix.js): with app-quality-root taken
+ * off <body>, the full-screen near-black layer over a page's background (a
+ * playlist page's thumbnail in memory saving mode) stays off, as the class
+ * had it (.app-quality-root .Vdm04.YW4uOd::before { background: none }, in
+ * YouTube's CSS of 2026-12). Without it the playlist page was black.
+ */
+html.ytaf-quality-stripped .Vdm04.YW4uOd::before,
+html.ytaf-quality-stripped .Vdm04.K0BWPd::before {
+  background: none;
+}
