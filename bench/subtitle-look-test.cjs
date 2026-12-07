@@ -255,4 +255,20 @@ run(async () => {
       sortedShadows(lookOf(win, line).shadow) === proportional, lookOf(win, line).shadow);
     t('...no page error without CSS max()', errors.length === 0, errors[0]);
   }
+
+  // ---- A stored value that is not a mode name: ignored, the start goes on ----
+  {
+    // An edited or foreign record; as a property key it would throw at module load.
+    const { win, errors } = boot({
+      subtitleTextColor: { toString: null },
+      subtitleBackground: { toString: null },
+      subtitleOpacity: { toString: null },
+      videoZoom: 'fill'
+    });
+    await wait(50);
+    t('non-string subtitle values: no subtitle class', subsClasses(win) === '', subsClasses(win));
+    t('...a module imported later still runs (Video Zoom Fill)',
+      win.document.documentElement.classList.contains('ytaf-video-fill'), win.document.documentElement.className);
+    t('...with no page error', errors.length === 0, errors[0]);
+  }
 });

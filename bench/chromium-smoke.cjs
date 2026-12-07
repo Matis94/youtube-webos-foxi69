@@ -275,7 +275,7 @@ const t = (name, ok, extra) => {
       /^linear-gradient\((?:180deg,\s*)?(?:transparent|rgba\(0, 0, 0, 0\)) 38\.64%,/.test(layers[0]) &&
       layers[0].endsWith(expectedColor + ' 53.65%)') &&
       layers[1].startsWith('radial-gradient(') && layers[1].includes('180.27% 129.81% at 110% -6.48%,') &&
-      layers[1].includes('28.92%') && layers[1].endsWith(expectedColor + ' 57.14%)');
+      /, (?:transparent|rgba\(0, 0, 0, 0\)) 28\.92%,/.test(layers[1]) && layers[1].endsWith(expectedColor + ' 57.14%)');
   };
   t(n('channel banner has both grey gradient layers with OLED-Care off'),
     hasBannerLayers(banner.off, 'rgb(15, 15, 15)'), JSON.stringify(banner.off));

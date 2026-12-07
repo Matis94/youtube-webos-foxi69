@@ -145,14 +145,19 @@ export function subtitleLookCss() {
   return lines.join('\n');
 }
 
+// A stored value is used as a key only when it is one of the map's own: an
+// edited or foreign record (an object, say) would otherwise throw here, at
+// module load, and stop the modules imported after this one.
+const isModeKey = (map, key) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(map, key);
+
 /** The <html> classes for the configured overrides. */
 export function subtitleLookClasses(settings) {
   const s = settings || {};
   const out = [];
-  if (TEXT_COLORS[s.textColor]) out.push(`ytaf-subs-color-${s.textColor}`);
+  if (isModeKey(TEXT_COLORS, s.textColor)) out.push(`ytaf-subs-color-${s.textColor}`);
   if (OUTLINE_STYLES.includes(s.outline)) out.push(`ytaf-subs-edge-${s.outline}`);
-  if (BACKGROUNDS[s.background]) out.push(`ytaf-subs-bg-${s.background}`);
-  if (OPACITIES[s.opacity]) out.push(`ytaf-subs-opacity-${s.opacity}`);
+  if (isModeKey(BACKGROUNDS, s.background)) out.push(`ytaf-subs-bg-${s.background}`);
+  if (isModeKey(OPACITIES, s.opacity)) out.push(`ytaf-subs-opacity-${s.opacity}`);
   return out;
 }
 
