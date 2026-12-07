@@ -101,6 +101,29 @@ const t = (name, ok, extra) => {
   });
   t(n('the stylesheet is parsed by the engine'), css.found && css.rules > 50, JSON.stringify(css));
 
+  // Video Zoom, Fill (video-zoom.js marks <html>): the engine gives the
+  // player's video object-fit: cover, except on Shorts.
+  const zoom = await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.className = 'html5-video-player';
+    const v = document.createElement('video');
+    v.className = 'video-stream html5-main-video';
+    box.appendChild(v);
+    document.body.appendChild(box);
+    const fit = getComputedStyle(v).objectFit;
+    document.documentElement.classList.add('ytaf-video-fill');
+    const fill = getComputedStyle(v).objectFit;
+    const page = document.body.className;
+    document.body.className = 'WEB_PAGE_TYPE_SHORTS';
+    const shorts = getComputedStyle(v).objectFit;
+    document.body.className = page;
+    document.documentElement.classList.remove('ytaf-video-fill');
+    box.remove();
+    return { fit, fill, shorts };
+  });
+  t(n('Video Zoom: Fill crops the video, not on Shorts'),
+    zoom.fit !== 'cover' && zoom.fill === 'cover' && zoom.shorts !== 'cover', JSON.stringify(zoom));
+
   // Remove Black Text Boxes (on by default) takes YouTube's memory saving
   // class off <body>; the full-screen near-black layer YouTube draws over a
   // page's background (a playlist page's thumbnail) must stay off, as under
