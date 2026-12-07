@@ -1128,7 +1128,7 @@ function createOptionsPanel() {
   elRememberSpeed,
   createVideoCodecControl(),
   createAlignedCycleControl('videoZoom', videoZoomModes),
-  createElement('div', { text: 'Fill crops the picture to fill the screen, for a 4:3 video or another shape than the screen. Black bars that are part of the video itself stay. Not on Shorts. Tested on webOS 26; an older TV may ignore it. Also a shortcut action', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
+  createElement('div', { text: 'Fill crops the picture to fill the screen, for a 4:3 video or another shape than the screen. It does not look for black bars: bars inside a 16:9 video stay, bars inside a 4:3 one may be cropped with the rest. Not on Shorts. Tested on webOS 26; an older TV may ignore it. Also a shortcut action', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
   createAlignedCycleControl('subtitleTranslateLang', subtitleTranslateLanguages),
   createAlignedCycleControl('subtitlesAtStart', subtitlesAtStartModes),
   createElement('div', { text: 'Off: no subtitles until you turn them on. Translated: only the Auto-Translate Subtitles language above', style: { color: '#aaa', fontSize: '18px', padding: '4px 12px 12px 4.3vh' } }),
